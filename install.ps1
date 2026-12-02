@@ -18,7 +18,7 @@ function Refresh-Path {
 function Test-Node {
     if (-not (Get-Command node -ErrorAction SilentlyContinue)) { return $false }
     $major = [int](& node -p "Number(process.versions.node.split('.')[0])")
-    return $major -ge 20
+    return ($major -ge 20)
 }
 
 function Test-Ollama {
@@ -99,7 +99,8 @@ function Install-Model {
     }
     Write-Host "Проверяю модель $ModelName…"
     & "$PSScriptRoot\setup-model.ps1"
-    return $?
+    if (-not $?) { return $false }
+    return $true
 }
 
 $DoNode = $true
