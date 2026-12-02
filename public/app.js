@@ -2,6 +2,8 @@
   'use strict';
 
   const STORAGE_KEY = 'cpp.solve.settings.v1';
+  const HISTORY_KEY = 'cpp.solve.history.v1';
+  const HISTORY_MAX = 30;
   const DEFAULT_MAX_INPUT = 20000;
   const nf = new Intl.NumberFormat('ru-RU');
 
@@ -80,6 +82,7 @@
     compileAvailable: false,
     compileSeq: 0,
     tour: { active: false, index: 0, target: null, previousFocus: null, renderToken: 0 },
+    history: [],
   };
 
   let els = null;
@@ -156,6 +159,11 @@
       title: 'Встроенный доступ',
       text: 'Ключ не нужен, если доступна локальная модель. Если она не запущена, откройте настройки и добавьте свой API-ключ.',
       target: '#keyStatus',
+    },
+    {
+      title: 'История',
+      text: 'Здесь сохраняются последние решения. Нажмите на запись, чтобы вернуть задачу и код. История остаётся только в этом браузере.',
+      target: '#historyBtn',
     },
     {
       title: 'Настройки',
@@ -248,6 +256,12 @@
       saveSettings: $('#saveSettings'),
       footerSettings: $('#footerSettings'),
       toast: $('#toast'),
+      historyBtn: $('#historyBtn'),
+      historyDialog: $('#historyDialog'),
+      historyList: $('#historyList'),
+      closeHistory: $('#closeHistory'),
+      closeHistoryBtn: $('#closeHistoryBtn'),
+      clearHistory: $('#clearHistory'),
       tourBtn: $('#tourBtn'),
       tourLayer: $('#tourLayer'),
       tourCatcher: $('#tourCatcher'),
@@ -293,6 +307,176 @@
     } catch {
       // localStorage может быть недоступен в приватном режиме — работаем без него.
     }
+  }
+
+  function normalizeHistoryItem(item) {
+    if (!item || typeof item !== 'object') return null;
+    const problem = String(item.problem || '').trim().slice(0, 12000);
+    const code = String(item.code || '').trim().slice(0, 60000);
+    if (!problem || !code) return null;
+    const provider = item.provider && typeof item.provider === 'object'
+      ? {
+          id: String(item.provider.id || 'history').slice(0, 40),
+          label: String(item.provider.label || 'История').slice(0, 60),
+          short: String(item.provider.short || item.provider.label || 'История').slice(0, 30),
+        }
+      : { id: 'history', label: 'История', short: 'История' };
+    return {
+      problem,
+      code,
+      explanation: String(item.explanation || '').slice(0, 20000),
+      explanationLevel: ['brief', 'detailed', 'lines'].includes(item.explanationLevel)
+        ? item.explanationLevel
+        : 'detailed',
+      provider,
+      model: String(item.model || '').slice(0, 160),
+      mode: item.mode === 'demo' ? 'demo' : 'ai',
+      createdAt: Number.isFinite(Number(item.createdAt)) && Number(item.createdAt) > 0
+        ? Number(item.createdAt)
+        : Date.now(),
+    };
+  }
+
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return;
+      state.history = parsed
+        .map(normalizeHistoryItem)
+        .filter(Boolean)
+        .slice(0, HISTORY_MAX);
+    } catch {
+      state.history = [];
+    }
+  }
+
+  function persistHistory() {
+    const items = state.history.slice(0, HISTORY_MAX);
+    while (items.length >= 0) {
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(items));
+        state.history = items;
+        return true;
+      } catch {
+        if (!items.length) return false;
+        items.pop();
+      }
+    }
+    return false;
+  }
+
+  function addHistory(data) {
+    const item = normalizeHistoryItem(data);
+    if (!item) return;
+    state.history = [item, ...state.history].slice(0, HISTORY_MAX);
+    if (!persistHistory()) {
+      showToast('Не удалось сохранить историю в браузере');
+      return;
+    }
+    if (els.historyDialog.open) renderHistory();
+  }
+
+  function formatHistoryDate(timestamp) {
+    try {
+      return new Date(timestamp).toLocaleString('ru-RU', {
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    } catch {
+      return '';
+    }
+  }
+
+  function renderHistory() {
+    if (!els.historyList) return;
+    els.historyList.replaceChildren();
+    if (!state.history.length) {
+      const empty = document.createElement('p');
+      empty.className = 'history-empty';
+      empty.textContent = 'История пока пуста. Решите задачу — решение сохранится здесь.';
+      els.historyList.append(empty);
+      els.clearHistory.disabled = true;
+      return;
+    }
+    els.clearHistory.disabled = false;
+    for (const item of state.history) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'history-item';
+      button.setAttribute('aria-label', `Открыть решение от ${formatHistoryDate(item.createdAt)}`);
+
+      const head = document.createElement('div');
+      head.className = 'history-item-head';
+      const date = document.createElement('span');
+      date.textContent = formatHistoryDate(item.createdAt);
+      const meta = document.createElement('span');
+      meta.className = 'history-item-meta';
+      const level = { brief: 'Кратко', detailed: 'Подробно', lines: 'Построчно' }[item.explanationLevel] || 'Подробно';
+      meta.textContent = [item.provider.short, item.model, level].filter(Boolean).join(' · ');
+      head.append(date, meta);
+
+      const task = document.createElement('div');
+      task.className = 'history-item-task';
+      task.textContent = item.problem.replace(/\s+/g, ' ').slice(0, 220);
+
+      button.append(head, task);
+      button.addEventListener('click', () => restoreHistory(item));
+      els.historyList.append(button);
+    }
+  }
+
+  function openHistory() {
+    renderHistory();
+    if (typeof els.historyDialog.showModal === 'function') {
+      if (!els.historyDialog.open) els.historyDialog.showModal();
+    } else {
+      els.historyDialog.setAttribute('open', '');
+    }
+    document.documentElement.classList.add('dialog-open');
+    setTimeout(() => els.closeHistory.focus(), 50);
+  }
+
+  function closeHistory() {
+    if (typeof els.historyDialog.close === 'function' && els.historyDialog.open) {
+      els.historyDialog.close();
+    } else {
+      els.historyDialog.removeAttribute('open');
+    }
+    document.documentElement.classList.remove('dialog-open');
+  }
+
+  function restoreHistory(item) {
+    if (state.busy) {
+      showToast('Дождитесь завершения текущего запроса');
+      return;
+    }
+    closeHistory();
+    els.problem.value = item.problem;
+    updateCharCount();
+    hideError();
+    renderResult({
+      code: item.code,
+      explanation: item.explanation,
+      explanationLevel: item.explanationLevel,
+      mode: item.mode,
+      provider: item.provider,
+      model: item.model,
+      elapsedMs: undefined,
+      history: true,
+    });
+  }
+
+  function clearHistory() {
+    if (!state.history.length) return;
+    if (!window.confirm('Очистить всю историю решений?')) return;
+    state.history = [];
+    try { localStorage.removeItem(HISTORY_KEY); } catch {}
+    renderHistory();
+    showToast('История очищена');
   }
 
   function persistSettings() {
@@ -1306,6 +1490,11 @@
       stopLoadingTimers();
       hideLoading();
       renderResult(data);
+      addHistory({
+        ...data,
+        problem,
+        explanationLevel: data.explanationLevel || state.settings.explanationLevel,
+      });
     } catch (error) {
       stopLoadingTimers();
       hideLoading();
@@ -1547,6 +1736,14 @@
   }
 
   function bindEvents() {
+    els.historyBtn.addEventListener('click', openHistory);
+    els.closeHistory.addEventListener('click', closeHistory);
+    els.closeHistoryBtn.addEventListener('click', closeHistory);
+    els.clearHistory.addEventListener('click', clearHistory);
+    els.historyDialog.addEventListener('close', () => {
+      document.documentElement.classList.remove('dialog-open');
+      els.historyBtn.focus();
+    });
     els.tourBtn.addEventListener('click', openTour);
     els.tourSkip.addEventListener('click', closeTour);
     els.tourPrev.addEventListener('click', () => {
@@ -1689,6 +1886,7 @@
   async function init() {
     cacheElements();
     loadStoredSettings();
+    loadHistory();
     applyStyle();
     const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
     themeMedia.addEventListener?.('change', () => {

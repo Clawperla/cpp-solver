@@ -34,6 +34,10 @@
           <span class="status-dot" aria-hidden="true"></span>
           <span id="serverStatusText">проверяю сервер</span>
         </span>
+        <button class="tour-button" id="historyBtn" type="button" aria-label="История" aria-haspopup="dialog" title="История">
+          <span class="tour-button-mark" aria-hidden="true">↺</span>
+          <span class="tour-button-label">История</span>
+        </button>
         <button class="tour-button" id="tourBtn" type="button" aria-label="Туториал" aria-haspopup="dialog" title="Туториал">
           <span class="tour-button-mark" aria-hidden="true">?</span>
           <span class="tour-button-label">Туториал</span>
@@ -302,7 +306,7 @@
     <div class="tour-spotlight" id="tourSpotlight" hidden></div>
     <section class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourTitle" aria-describedby="tourText">
       <div class="tour-progress">
-        <span id="tourStepLabel">1 / 9</span>
+        <span id="tourStepLabel">1 / 10</span>
         <div class="tour-progress-track" aria-hidden="true"><span id="tourProgressFill"></span></div>
       </div>
       <h2 id="tourTitle" aria-live="polite">Как пользоваться</h2>
@@ -316,6 +320,30 @@
       </div>
     </section>
   </div>
+
+  <dialog class="settings-dialog history-dialog" id="historyDialog" aria-labelledby="historyTitle">
+    <div class="settings-panel history-panel">
+      <div class="settings-head">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Только этот браузер</p>
+          <h2 id="historyTitle">История решений</h2>
+        </div>
+        <button type="button" class="icon-button" id="closeHistory" aria-label="Закрыть историю">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18"/>
+          </svg>
+        </button>
+      </div>
+      <p class="settings-intro">Последние 30 решений из этого браузера. Нажмите на запись, чтобы открыть задачу и код заново.</p>
+      <div class="history-list" id="historyList"></div>
+      <div class="settings-actions">
+        <button type="button" class="danger-link" id="clearHistory">Очистить историю</button>
+        <div class="settings-action-buttons">
+          <button type="button" class="secondary-button" id="closeHistoryBtn">Закрыть</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
   <dialog class="settings-dialog" id="settingsDialog" aria-labelledby="settingsTitle">
     <form class="settings-panel" id="settingsForm">
