@@ -210,6 +210,9 @@ if ($DoModel) {
 if (-not (Test-Node)) {
     Write-Host "Node.js не установлен — сервер запустить нельзя." -ForegroundColor Red
 }
+if ($DoOllama -and -not (Test-Ollama)) {
+    Write-Host "Ollama не установлена. Встроенный доступ будет недоступен." -ForegroundColor Yellow
+}
 if ($DoModel -and -not (Test-Model)) {
     Write-Host "Модель не установлена. Встроенный доступ будет недоступен." -ForegroundColor Yellow
 }

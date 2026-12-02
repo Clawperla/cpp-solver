@@ -326,6 +326,9 @@ if has_node; then
 else
   echo "Node.js не установлен — сервер запустить нельзя."
 fi
+if [ "$DO_OLLAMA" -eq 1 ] && ! has_ollama; then
+  echo "Ollama не установлена. Встроенный доступ будет недоступен."
+fi
 if [ "$DO_MODEL" -eq 1 ] && ! has_model; then
   echo "Модель не установлена. Встроенный доступ будет недоступен."
 fi

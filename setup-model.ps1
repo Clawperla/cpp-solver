@@ -87,7 +87,9 @@ PARAMETER num_ctx 8192
 PARAMETER temperature 0.2
 PARAMETER stop "<|im_end|>"
 '@
-$template.Replace("__MODEL__", $modelAbs) | Set-Content -LiteralPath $modelFile -Encoding UTF8
+$content = $template.Replace("__MODEL__", $modelAbs)
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+[System.IO.File]::WriteAllText($modelFile, $content, $utf8NoBom)
 
 try {
     Write-Host "Импортирую модель в Ollama…"

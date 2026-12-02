@@ -24,6 +24,7 @@ import {
   checkBuiltinQuota,
   getBuiltinStatus,
   getCachedSolution,
+  markBuiltinUsed,
   recordBuiltinRequest,
   runBuiltinTask,
   setCachedSolution,
@@ -296,6 +297,7 @@ async function handleBuiltinSolve({ req, res, problem, explanationLevel, browser
         keyEnv: '',
         keyUrl: '',
       };
+      markBuiltinUsed();
       const upstream = await callModel({
         provider: localProvider,
         model: status.model,

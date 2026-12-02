@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { execFileSync, spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -147,6 +147,7 @@ export async function getBuiltinStatus(force = false) {
 
 let ownedOllama = null;
 let ensurePromise = null;
+let modelUsed = false;
 let lifecycle = { mode: 'unknown', autostart: BUILTIN.autostart, keepAlive: BUILTIN.keepAlive };
 
 function ollamaOrigin() {
@@ -168,6 +169,10 @@ async function pingOllama(timeoutMs = 1400) {
 function ollamaBinary() {
   if (process.env.OLLAMA_BIN?.trim()) return process.env.OLLAMA_BIN.trim();
   return process.platform === 'win32' ? 'ollama.exe' : 'ollama';
+}
+
+export function markBuiltinUsed() {
+  modelUsed = true;
 }
 
 export function ollamaLifecycle() {
@@ -292,25 +297,9 @@ export async function stopOllama() {
     lifecycle = { mode: 'stopped', autostart: BUILTIN.autostart, keepAlive: BUILTIN.keepAlive };
     return;
   }
-  if (BUILTIN.enabled) {
-    const url = new URL(BUILTIN.baseUrl);
-    const localDefault =
-      ['127.0.0.1', 'localhost', '::1', '[::1]'].includes(url.hostname) &&
-      String(url.port || '11434') === '11434';
-    let stopped = false;
-    if (localDefault) {
-      try {
-        execFileSync(ollamaBinary(), ['stop', BUILTIN.model], {
-          stdio: 'ignore',
-          timeout: 2500,
-          windowsHide: true,
-        });
-        stopped = true;
-      } catch {
-        // Ниже попробуем API — например, если CLI нет в PATH.
-      }
-    }
-    if (!stopped) await unloadConfiguredModel();
+  if (BUILTIN.enabled && modelUsed) {
+    // API-выгрузка не блокирует event loop и работает одинаково на Windows/Linux.
+    await unloadConfiguredModel();
   }
   lifecycle = { mode: 'unloaded', autostart: BUILTIN.autostart, keepAlive: BUILTIN.keepAlive };
 }
@@ -330,6 +319,7 @@ export async function warmupOllama() {
       }),
       signal: AbortSignal.timeout(120000),
     });
+    if (response.ok) modelUsed = true;
     return response.ok;
   } catch {
     return false;
@@ -546,7 +536,7 @@ export function builtinQueueLength() {
 
 export function runBuiltinTask(task) {
   return new Promise((resolve, reject) => {
-    if (queue.length >= BUILTIN.queueMax) {
+    if (queue.length >= BUILTIN.queueMax && (running || queue.length > 0)) {
       reject(
         new HTTPError(
           429,
@@ -602,5 +592,22 @@ export function builtinPublicConfig(status) {
 process.once('exit', () => {
   if (ownedOllama) {
     try { ownedOllama.kill('SIGTERM'); } catch {}
+    return;
+  }
+  if (!BUILTIN.enabled || !modelUsed) return;
+  try {
+    const url = new URL(BUILTIN.baseUrl);
+    const localDefault =
+      ['127.0.0.1', 'localhost', '::1', '[::1]'].includes(url.hostname) &&
+      String(url.port || '11434') === '11434';
+    if (localDefault) {
+      spawnSync(ollamaBinary(), ['stop', BUILTIN.model], {
+        timeout: 2000,
+        stdio: 'ignore',
+        windowsHide: true,
+      });
+    }
+  } catch {
+    // Best-effort cleanup; процесс уже завершается.
   }
 });
