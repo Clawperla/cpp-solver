@@ -79,6 +79,7 @@
     compileController: null,
     compileAvailable: false,
     compileSeq: 0,
+    tour: { active: false, index: 0, target: null, previousFocus: null, renderToken: 0 },
   };
 
   let els = null;
@@ -124,6 +125,54 @@
   function prefersReducedMotion() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
+
+  const TOUR_STEPS = [
+    {
+      title: 'Как пользоваться',
+      text: 'Короткий тур по сайту: условие, примеры, объяснение, запуск решения, доступ и настройки. Можно пропустить и вернуться позже.',
+      target: null,
+    },
+    {
+      title: 'Условие задачи',
+      text: 'Вставьте условие целиком: формат ввода, формат вывода и ограничения. Чем точнее текст, тем лучше результат.',
+      target: '#problem',
+    },
+    {
+      title: 'Примеры',
+      text: 'Готовые примеры подставляют условие одним нажатием. Удобно, чтобы быстро проверить интерфейс.',
+      target: '.examples',
+    },
+    {
+      title: 'Объяснение',
+      text: 'Выберите, насколько подробно объяснять решение: кратко, подробно или по строкам.',
+      target: '.level-picker',
+    },
+    {
+      title: 'Запуск решения',
+      text: 'Нажмите «Решить задачу». Первый ответ может занять 20–40 секунд: локальная модель загружается в память.',
+      target: '#solveBtn',
+    },
+    {
+      title: 'Встроенный доступ',
+      text: 'Ключ не нужен, если доступна локальная модель. Если она не запущена, откройте настройки и добавьте свой API-ключ.',
+      target: '#keyStatus',
+    },
+    {
+      title: 'Настройки',
+      text: 'Здесь выбираются провайдер, ключ, стиль сайта и тема. Для встроенной модели ключ не требуется.',
+      target: '#openSettings',
+    },
+    {
+      title: 'Результат',
+      text: 'После ответа появятся код, объяснение, копирование и проверка C++. Кнопка «Проверить» компилирует решение на сервере.',
+      target: () => (!els || els.resultSection.hidden || els.checkBtn.offsetParent === null ? null : els.checkBtn),
+    },
+    {
+      title: 'Готово',
+      text: 'Тур закончен. Его можно открыть снова кнопкой «Туториал» в шапке сайта.',
+      target: null,
+    },
+  ];
 
   function cacheElements() {
     els = {
@@ -199,6 +248,18 @@
       saveSettings: $('#saveSettings'),
       footerSettings: $('#footerSettings'),
       toast: $('#toast'),
+      tourBtn: $('#tourBtn'),
+      tourLayer: $('#tourLayer'),
+      tourCatcher: $('#tourCatcher'),
+      tourSpotlight: $('#tourSpotlight'),
+      tourCard: $('#tourCard'),
+      tourStepLabel: $('#tourStepLabel'),
+      tourProgressFill: $('#tourProgressFill'),
+      tourTitle: $('#tourTitle'),
+      tourText: $('#tourText'),
+      tourPrev: $('#tourPrev'),
+      tourNext: $('#tourNext'),
+      tourSkip: $('#tourSkip'),
     };
   }
 
@@ -1335,7 +1396,186 @@
     showToast('Код скопирован');
   }
 
+  function openTour() {
+    if (state.tour.active) return;
+    if (els.dialog.open) closeSettings();
+    state.tour.active = true;
+    state.tour.index = 0;
+    state.tour.previousFocus = document.activeElement && document.activeElement !== document.body
+      ? document.activeElement
+      : els.tourBtn;
+    state.tour.renderToken += 1;
+    els.tourLayer.hidden = false;
+    document.documentElement.classList.add('tour-open');
+    renderTourStep();
+    requestAnimationFrame(() => els.tourNext.focus({ preventScroll: true }));
+  }
+
+  function closeTour() {
+    if (!state.tour.active) return;
+    state.tour.active = false;
+    state.tour.renderToken += 1;
+    state.tour.target = null;
+    if (els.tourLayer) els.tourLayer.hidden = true;
+    if (els.tourSpotlight) els.tourSpotlight.hidden = true;
+    document.documentElement.classList.remove('tour-open');
+    const previous = state.tour.previousFocus;
+    state.tour.previousFocus = null;
+    if (previous && typeof previous.focus === 'function') previous.focus();
+  }
+
+  function renderTourStep() {
+    if (!state.tour.active) return;
+    const step = TOUR_STEPS[state.tour.index];
+    if (!step) return;
+    const token = ++state.tour.renderToken;
+    const target = typeof step.target === 'function'
+      ? step.target()
+      : step.target
+        ? document.querySelector(step.target)
+        : null;
+    state.tour.target = target && target.offsetParent !== null ? target : null;
+
+    els.tourTitle.textContent = step.title;
+    els.tourText.textContent = step.text;
+    els.tourStepLabel.textContent = `${state.tour.index + 1} / ${TOUR_STEPS.length}`;
+    els.tourProgressFill.style.width = `${((state.tour.index + 1) / TOUR_STEPS.length) * 100}%`;
+    els.tourPrev.disabled = state.tour.index === 0;
+    els.tourNext.textContent = state.tour.index === TOUR_STEPS.length - 1 ? 'Готово' : 'Далее';
+
+    if (!state.tour.target) {
+      els.tourLayer.dataset.mode = 'center';
+      els.tourSpotlight.hidden = true;
+      els.tourCard.style.top = '';
+      els.tourCard.style.bottom = '';
+      requestAnimationFrame(() => {
+        if (state.tour.active && token === state.tour.renderToken) {
+          els.tourNext.focus({ preventScroll: true });
+        }
+      });
+      return;
+    }
+
+    els.tourLayer.dataset.mode = 'target';
+    els.tourSpotlight.hidden = false;
+    state.tour.target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'auto' });
+    requestAnimationFrame(() => {
+      if (state.tour.active && token === state.tour.renderToken) {
+        positionTourSpotlight(state.tour.target);
+        positionTourCard(state.tour.target);
+        els.tourNext.focus({ preventScroll: true });
+        setTimeout(() => {
+          if (state.tour.active && token === state.tour.renderToken) {
+            positionTourSpotlight(state.tour.target);
+            positionTourCard(state.tour.target);
+          }
+        }, 120);
+      }
+    });
+  }
+
+  function positionTourSpotlight(target) {
+    if (!target || !state.tour.active) {
+      if (els.tourSpotlight) els.tourSpotlight.hidden = true;
+      return;
+    }
+    const rect = target.getBoundingClientRect();
+    if (!rect.width && !rect.height) {
+      els.tourSpotlight.hidden = true;
+      return;
+    }
+    const pad = 8;
+    const left = Math.max(4, rect.left - pad);
+    const top = Math.max(4, rect.top - pad);
+    const right = Math.min(window.innerWidth - 4, rect.right + pad);
+    const bottom = Math.min(window.innerHeight - 4, rect.bottom + pad);
+    els.tourSpotlight.hidden = false;
+    els.tourSpotlight.style.left = `${left}px`;
+    els.tourSpotlight.style.top = `${top}px`;
+    els.tourSpotlight.style.width = `${Math.max(0, right - left)}px`;
+    els.tourSpotlight.style.height = `${Math.max(0, bottom - top)}px`;
+  }
+
+  function positionTourCard(target) {
+    if (!target || !state.tour.active) {
+      els.tourCard.style.top = '';
+      els.tourCard.style.bottom = '';
+      return;
+    }
+    const rect = target.getBoundingClientRect();
+    const cardHeight = els.tourCard.offsetHeight;
+    const gap = 16;
+    const edge = window.innerWidth <= 700 ? 12 : 24;
+    const spaceBelow = window.innerHeight - rect.bottom - gap;
+    const spaceAbove = rect.top - gap;
+    if (spaceBelow >= cardHeight + gap) {
+      els.tourCard.style.top = '';
+      els.tourCard.style.bottom = `${edge}px`;
+    } else if (spaceAbove >= cardHeight + gap) {
+      els.tourCard.style.bottom = 'auto';
+      els.tourCard.style.top = `${Math.max(edge, rect.top - cardHeight - gap)}px`;
+    } else {
+      els.tourCard.style.top = '';
+      els.tourCard.style.bottom = `${edge}px`;
+    }
+  }
+
+  function onTourKeydown(event) {
+    if (!state.tour.active) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeTour();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = Array.from(
+      els.tourCard.querySelectorAll('button:not(:disabled), [href], [tabindex]:not([tabindex="-1"])'),
+    );
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    } else if (!els.tourCard.contains(document.activeElement)) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
   function bindEvents() {
+    els.tourBtn.addEventListener('click', openTour);
+    els.tourSkip.addEventListener('click', closeTour);
+    els.tourPrev.addEventListener('click', () => {
+      if (!state.tour.active) return;
+      if (state.tour.index > 0) {
+        state.tour.index -= 1;
+        renderTourStep();
+      }
+    });
+    els.tourNext.addEventListener('click', () => {
+      if (!state.tour.active) return;
+      if (state.tour.index >= TOUR_STEPS.length - 1) {
+        closeTour();
+      } else {
+        state.tour.index += 1;
+        renderTourStep();
+      }
+    });
+    els.tourCatcher.addEventListener('click', () => {
+      // Клик по затемнённой области не закрывает тур случайно.
+    });
+    document.addEventListener('keydown', onTourKeydown);
+    window.addEventListener('resize', () => {
+      if (state.tour.active) {
+        positionTourSpotlight(state.tour.target);
+        positionTourCard(state.tour.target);
+      }
+    });
+
     // Composer
     els.solveBtn.addEventListener('click', () => solve());
     els.problem.addEventListener('input', () => {
@@ -1350,7 +1590,7 @@
     });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-        if (els.dialog.open || event.target.closest?.('dialog')) return;
+        if (els.dialog.open || state.tour.active || event.target.closest?.('dialog')) return;
         event.preventDefault();
         solve();
       }

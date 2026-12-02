@@ -34,6 +34,10 @@
           <span class="status-dot" aria-hidden="true"></span>
           <span id="serverStatusText">проверяю сервер</span>
         </span>
+        <button class="tour-button" id="tourBtn" type="button" aria-label="Туториал" aria-haspopup="dialog" title="Туториал">
+          <span class="tour-button-mark" aria-hidden="true">?</span>
+          <span class="tour-button-label">Туториал</span>
+        </button>
         <button class="icon-button" id="openSettings" type="button" aria-label="Настройки" title="Настройки">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
@@ -292,6 +296,26 @@
       <p><button type="button" class="footer-link" id="footerSettings">Настройки</button></p>
     </div>
   </footer>
+
+  <div class="tour-layer" id="tourLayer" data-mode="center" hidden>
+    <div class="tour-catcher" id="tourCatcher" aria-hidden="true"></div>
+    <div class="tour-spotlight" id="tourSpotlight" hidden></div>
+    <section class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourTitle" aria-describedby="tourText">
+      <div class="tour-progress">
+        <span id="tourStepLabel">1 / 9</span>
+        <div class="tour-progress-track" aria-hidden="true"><span id="tourProgressFill"></span></div>
+      </div>
+      <h2 id="tourTitle" aria-live="polite">Как пользоваться</h2>
+      <p id="tourText"></p>
+      <div class="tour-actions">
+        <button class="tour-skip" id="tourSkip" type="button">Пропустить</button>
+        <div class="tour-nav">
+          <button class="tour-prev" id="tourPrev" type="button">Назад</button>
+          <button class="tour-next" id="tourNext" type="button">Далее</button>
+        </div>
+      </div>
+    </section>
+  </div>
 
   <dialog class="settings-dialog" id="settingsDialog" aria-labelledby="settingsTitle">
     <form class="settings-panel" id="settingsForm">
