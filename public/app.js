@@ -1,0 +1,1412 @@
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'cpp.solve.settings.v1';
+  const DEFAULT_MAX_INPUT = 20000;
+  const nf = new Intl.NumberFormat('ru-RU');
+
+  const EXAMPLES = {
+    sum: `Даны два целых числа a и b (−10^9 ≤ a, b ≤ 10^9). Выведите их сумму.
+
+Формат ввода: одна строка, два числа.
+Формат вывода: одно число — сумма.`,
+    palindrome: `Дана строка s из строчных латинских букв (1 ≤ |s| ≤ 1000). Определите, является ли она палиндромом.
+
+Формат ввода: одна строка s.
+Формат вывода: YES, если строка читается одинаково в обе стороны, иначе NO.`,
+    gcd: `Даны два целых числа a и b (−10^9 ≤ a, b ≤ 10^9). Найдите их наибольший общий делитель.
+
+Формат ввода: два числа.
+Формат вывода: одно число — НОД.`,
+  };
+
+  const LOADING_MESSAGES = [
+    'Анализирую условие…',
+    'Подбираю подходящий алгоритм…',
+    'Пишу код на C++…',
+    'Проверяю крайние случаи…',
+    'Формулирую объяснение…',
+  ];
+
+  function pluralRu(n, forms) {
+    const value = Math.abs(Number(n)) % 100;
+    if (value >= 11 && value <= 14) return forms[2];
+    const last = value % 10;
+    if (last === 1) return forms[0];
+    if (last >= 2 && last <= 4) return forms[1];
+    return forms[2];
+  }
+
+  const ERROR_TITLES = {
+    NO_KEY: 'Нужен API-ключ',
+    INVALID_KEY: 'Ключ не подошёл',
+    ACCESS_DENIED: 'Нет доступа',
+    MODEL_NOT_FOUND: 'Модель не найдена',
+    BAD_MODEL: 'Проверьте модель',
+    BAD_REQUEST: 'API отклонил запрос',
+    RATE_LIMITED: 'Слишком много запросов',
+    TIMEOUT: 'Модель не ответила',
+    NETWORK: 'Нет связи с сервером',
+    EMPTY_TASK: 'Пустое условие',
+    TASK_TOO_LONG: 'Условие слишком длинное',
+    INTERNAL: 'Ошибка на сервере',
+    UPSTREAM_UNAVAILABLE: 'API недоступен',
+    UPSTREAM_ERROR: 'Ошибка API',
+    NO_CREDITS: 'Закончились средства API',
+    EMPTY_RESPONSE: 'Пустой ответ модели',
+    BAD_MODEL_OUTPUT: 'Не удалось разобрать решение',
+    INCOMPLETE_CODE: 'Неполный код в ответе',
+    BUILTIN_UNAVAILABLE: 'Модель не запущена',
+    BUILTIN_QUOTA: 'Лимит встроенного доступа',
+    BUILTIN_BUSY: 'Сервер занят',
+  };
+
+  const state = {
+    config: null,
+    settings: { provider: '', model: '', keys: {}, theme: 'system', themeChosen: false, explanationLevel: 'detailed' },
+    busy: false,
+    controller: null,
+    abortReason: '',
+    currentCode: '',
+    elapsedTimer: null,
+    statusTimer: null,
+    timeoutTimer: null,
+    loadStartedAt: 0,
+    toastTimer: null,
+    copyTimer: null,
+    draft: null,
+    compileBusy: false,
+    compileController: null,
+    compileAvailable: false,
+    compileSeq: 0,
+  };
+
+  let els = null;
+
+  function $(selector) {
+    return document.querySelector(selector);
+  }
+
+  function make(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+
+  function formatNumber(value) {
+    return nf.format(value);
+  }
+
+  function formatSeconds(ms) {
+    if (!Number.isFinite(ms)) return '—';
+    if (ms < 1000) return `${Math.max(1, Math.round(ms))} мс`;
+    const seconds = ms / 1000;
+    const digits = seconds < 10 ? 1 : 0;
+    return `${seconds.toFixed(digits).replace('.', ',')} с`;
+  }
+
+  function formatWait(seconds) {
+    if (!Number.isFinite(seconds) || seconds <= 0) return '';
+    if (seconds < 60) return `Повторить можно примерно через ${Math.ceil(seconds)} сек.`;
+    return `Повторить можно примерно через ${Math.ceil(seconds / 60)} мин.`;
+  }
+
+  function prefersReducedMotion() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function cacheElements() {
+    els = {
+      serverStatus: $('#serverStatus'),
+      serverStatusText: $('#serverStatusText'),
+      openSettings: $('#openSettings'),
+      problem: $('#problem'),
+      charCountWrap: $('#charCountWrap'),
+      charCount: $('#charCount'),
+      charLimit: $('#charLimit'),
+      keyStatus: $('#keyStatus'),
+      keyStatusText: $('#keyStatusText'),
+      solveHint: $('#solveHint'),
+      solveBtn: $('#solveBtn'),
+      solveBtnText: $('#solveBtnText'),
+      setupBar: $('#setupBar'),
+      setupText: $('#setupText'),
+      setupSettingsBtn: $('#setupSettingsBtn'),
+      setupDemoBtn: $('#setupDemoBtn'),
+      errorBox: $('#errorBox'),
+      loadingSection: $('#loadingSection'),
+      loadingStatus: $('#loadingStatus'),
+      loadingTime: $('#loadingTime'),
+      cancelBtn: $('#cancelBtn'),
+      resultSection: $('#resultSection'),
+      resultProvider: $('#resultProvider'),
+      resultModel: $('#resultModel'),
+      resultTime: $('#resultTime'),
+      demoBadge: $('#demoBadge'),
+      demoNote: $('#demoNote'),
+      demoNoteSettings: $('#demoNoteSettings'),
+      copyBtn: $('#copyBtn'),
+      copyText: $('#copyText'),
+      checkBtn: $('#checkBtn'),
+      checkBtnText: $('#checkBtnText'),
+      compileSection: $('#compileSection'),
+      compileBadge: $('#compileBadge'),
+      testInput: $('#testInput'),
+      compileBtn: $('#compileBtn'),
+      compileBtnText: $('#compileBtnText'),
+      compileOutput: $('#compileOutput'),
+      compileStatus: $('#compileStatus'),
+      compilerBlock: $('#compilerBlock'),
+      compilerLog: $('#compilerLog'),
+      runDetails: $('#runDetails'),
+      runMeta: $('#runMeta'),
+      programStdout: $('#programStdout'),
+      programStderr: $('#programStderr'),
+      compileOutputNote: $('#compileOutputNote'),
+      runTimeoutLabel: $('#runTimeoutLabel'),
+      disclaimerText: $('#disclaimerText'),
+      explanationTitle: $('#explanationTitle'),
+      explanationLevelButtons: document.querySelectorAll('[data-explanation-level]'),
+      solutionCode: $('#solutionCode'),
+      explanation: $('#explanation'),
+      dialog: $('#settingsDialog'),
+      settingsForm: $('#settingsForm'),
+      closeSettings: $('#closeSettings'),
+      cancelSettings: $('#cancelSettings'),
+      providerSelect: $('#providerSelect'),
+      apiKeyField: $('#apiKeyField'),
+      modelField: $('#modelField'),
+      localNote: $('#localNote'),
+      settingsKeyNote: $('#settingsKeyNote'),
+      apiKey: $('#apiKey'),
+      toggleKey: $('#toggleKey'),
+      serverKeyHint: $('#serverKeyHint'),
+      keyHelp: $('#keyHelp'),
+      modelInput: $('#modelInput'),
+      modelSuggestions: $('#modelSuggestions'),
+      forgetKey: $('#forgetKey'),
+      saveSettings: $('#saveSettings'),
+      footerSettings: $('#footerSettings'),
+      toast: $('#toast'),
+    };
+  }
+
+  function loadStoredSettings() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return;
+      if (typeof data.provider === 'string') state.settings.provider = data.provider;
+      if (typeof data.model === 'string') state.settings.model = data.model.slice(0, 160);
+      if (['light', 'dark', 'system'].includes(data.theme)) {
+        // Старые версии сохраняли light автоматически, даже если пользователь
+        // ничего не выбирал. Такие настройки переводим на системную тему.
+        if (data.themeChosen === true) state.settings.theme = data.theme;
+        else if (data.theme === 'dark' || data.theme === 'system') state.settings.theme = data.theme;
+        else state.settings.theme = 'system';
+      }
+      state.settings.themeChosen = data.themeChosen === true;
+      if (['brief', 'detailed', 'lines'].includes(data.explanationLevel)) {
+        state.settings.explanationLevel = data.explanationLevel;
+      }
+      if (data.keys && typeof data.keys === 'object' && !Array.isArray(data.keys)) {
+        for (const [id, key] of Object.entries(data.keys)) {
+          if (typeof key === 'string' && key) state.settings.keys[id] = key.slice(0, 512);
+        }
+      }
+    } catch {
+      // localStorage может быть недоступен в приватном режиме — работаем без него.
+    }
+  }
+
+  function persistSettings() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.settings));
+      return true;
+    } catch {
+      showToast('Не удалось сохранить настройки в браузере');
+      return false;
+    }
+  }
+
+  function resolveTheme(preference) {
+    if (preference === 'system') {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    return preference === 'dark' ? 'dark' : 'light';
+  }
+
+  function updateThemeButtons(preference) {
+    document.querySelectorAll('[data-explanation-level]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const level = button.dataset.explanationLevel;
+        if (!['brief', 'detailed', 'lines'].includes(level)) return;
+        state.settings.explanationLevel = level;
+        persistSettings();
+        updateExplanationButtons(level);
+      });
+    });
+    document.querySelectorAll('[data-theme-choice]').forEach((button) => {
+      const active = button.dataset.themeChoice === preference;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function applyTheme(preference = state.settings.theme) {
+    const theme = resolveTheme(preference);
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.themePreference = preference;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = theme === 'dark' ? '#0b0d12' : '#f5f4ef';
+    updateThemeButtons(preference);
+  }
+
+  const EXPLANATION_TITLES = {
+    brief: 'Коротко о решении',
+    detailed: 'Как это работает',
+    lines: 'Разбор по строкам',
+  };
+
+  function updateExplanationButtons(level = state.settings.explanationLevel) {
+    document.querySelectorAll('[data-explanation-level]').forEach((button) => {
+      const active = button.dataset.explanationLevel === level;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function setServerStatus(mode) {
+    els.serverStatus.classList.remove('is-ok', 'is-error', 'is-checking');
+    if (mode === 'ok') {
+      els.serverStatus.classList.add('is-ok');
+      els.serverStatusText.textContent = 'сервер на связи';
+    } else if (mode === 'error') {
+      els.serverStatus.classList.add('is-error');
+      els.serverStatusText.textContent = 'сервер недоступен';
+    } else {
+      els.serverStatus.classList.add('is-checking');
+      els.serverStatusText.textContent = 'проверяю сервер';
+    }
+  }
+
+  function getProvider(id = state.settings.provider) {
+    return state.config?.providers.find((provider) => provider.id === id) || null;
+  }
+
+  function hasKeyFor(provider) {
+    if (!provider) return false;
+    if (provider.requiresKey === false) return Boolean(provider.available);
+    return Boolean((state.settings.keys[provider.id] || '').trim()) || Boolean(provider.hasServerKey);
+  }
+
+  function currentInputLimit() {
+    const provider = getProvider();
+    if (provider?.requiresKey === false) {
+      return state.config?.builtin?.limits?.maxInputChars || 12000;
+    }
+    return state.config?.maxInputChars || DEFAULT_MAX_INPUT;
+  }
+
+  function updateInputLimit() {
+    if (!els) return;
+    const max = currentInputLimit();
+    els.problem.maxLength = max;
+    els.charLimit.textContent = formatNumber(max);
+    updateCharCount();
+  }
+
+  function updateCharCount() {
+    if (!els) return;
+    const max = currentInputLimit();
+    const length = els.problem.value.length;
+    els.charCount.textContent = formatNumber(length);
+    els.charLimit.textContent = formatNumber(max);
+    els.charCountWrap.classList.toggle('near-limit', length > max * 0.9);
+  }
+
+  function updateKeyUi() {
+    if (!state.config || !els) return;
+    const provider = getProvider();
+    if (!provider) return;
+
+    const localKey = Boolean((state.settings.keys[provider.id] || '').trim());
+    const isBuiltin = provider.requiresKey === false;
+    const ready = hasKeyFor(provider);
+
+    els.keyStatus.classList.toggle('is-ready', ready);
+    if (isBuiltin) {
+      els.keyStatusText.textContent = provider.available
+        ? `Встроенный доступ · ${provider.defaultModel}`
+        : 'Встроенный доступ · недоступен';
+      els.keyStatus.setAttribute(
+        'aria-label',
+        provider.available ? 'Встроенная локальная модель готова' : 'Встроенная модель не запущена',
+      );
+    } else if (ready) {
+      els.keyStatusText.textContent = `${provider.short} · ${localKey ? 'ключ сохранён' : 'ключ на сервере'}`;
+      els.keyStatus.setAttribute('aria-label', `Настройки: ${provider.label}, ключ готов`);
+    } else {
+      els.keyStatusText.textContent = `${provider.short} · нужен ключ`;
+      els.keyStatus.setAttribute('aria-label', `Настройки: ${provider.label}, ключ не настроен`);
+    }
+
+    els.solveHint.textContent = ready
+      ? isBuiltin
+        ? 'Локальная модель'
+        : 'Время зависит от модели'
+      : isBuiltin
+        ? 'Модель не запущена'
+        : 'Сначала добавьте ключ';
+    els.setupBar.hidden = ready || state.busy;
+    if (!ready) {
+      els.setupText.textContent = isBuiltin
+        ? 'Встроенная модель не запущена. Запустите Ollama или добавьте свой ключ.'
+        : 'Для решения задач нужен API-ключ.';
+    }
+    els.setupDemoBtn.hidden = !state.config.demoEnabled;
+    updateInputLimit();
+  }
+
+  function setBusy(busy) {
+    state.busy = busy;
+    els.solveBtn.disabled = busy;
+    els.solveBtn.classList.toggle('is-loading', busy);
+    els.solveBtnText.textContent = busy ? 'Решаю…' : 'Решить задачу';
+    els.problem.readOnly = busy;
+    els.explanationLevelButtons.forEach((button) => {
+      button.disabled = busy;
+    });
+    els.setupBar.hidden = busy || hasKeyFor(getProvider());
+  }
+
+  function showToast(message) {
+    if (!els?.toast) return;
+    els.toast.textContent = message;
+    els.toast.classList.add('is-visible');
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => {
+      els.toast.classList.remove('is-visible');
+    }, 2700);
+  }
+
+  function hideError() {
+    if (!els) return;
+    els.errorBox.hidden = true;
+    els.errorBox.replaceChildren();
+  }
+
+  function showError(message, { title = 'Не получилось решить', code = 'ERROR', retryAfter = 0, actions = [] } = {}) {
+    hideError();
+    const card = make('div', 'error-card');
+    const mark = make('span', 'error-mark', '!');
+    mark.setAttribute('aria-hidden', 'true');
+    const content = make('div', 'error-content');
+    const heading = make('h3', '', title);
+    const text = make('p', '', message);
+    content.append(heading, text);
+
+    const waitHint = ['RATE_LIMITED', 'BUILTIN_QUOTA', 'BUILTIN_BUSY'].includes(code)
+      ? formatWait(Number(retryAfter))
+      : '';
+    if (waitHint) content.append(make('p', 'error-hint', waitHint));
+
+    if (actions.length) {
+      const row = make('div', 'error-actions');
+      for (const action of actions) {
+        if (!action || typeof action.onClick !== 'function') continue;
+        const button = make('button', 'text-button', action.label);
+        button.type = 'button';
+        button.addEventListener('click', action.onClick);
+        row.append(button);
+      }
+      if (row.childElementCount) content.append(row);
+    }
+
+    card.append(mark, content);
+    els.errorBox.replaceChildren(card);
+    els.errorBox.hidden = false;
+    els.errorBox.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'nearest',
+    });
+  }
+
+  function retryActions() {
+    return [{ label: 'Попробовать снова', onClick: () => solve() }];
+  }
+
+  function errorActionsFor(code) {
+    const actions = [];
+    if (
+      [
+        'NO_KEY',
+        'INVALID_KEY',
+        'ACCESS_DENIED',
+        'MODEL_NOT_FOUND',
+        'BAD_MODEL',
+        'NO_CREDITS',
+        'BUILTIN_UNAVAILABLE',
+        'BUILTIN_QUOTA',
+      ].includes(code)
+    ) {
+      actions.push({ label: 'Открыть настройки', onClick: openSettings });
+    }
+    if (!['NO_KEY', 'EMPTY_TASK', 'TASK_TOO_LONG', 'BUILTIN_QUOTA', 'BUILTIN_UNAVAILABLE'].includes(code)) {
+      actions.push({ label: 'Попробовать снова', onClick: () => solve() });
+    }
+    if (['NO_KEY', 'BUILTIN_QUOTA', 'BUILTIN_UNAVAILABLE'].includes(code) && state.config?.demoEnabled) {
+      actions.push({ label: 'Демо', onClick: handleDemo });
+    }
+    return actions;
+  }
+
+  async function loadConfig() {
+    setServerStatus('checking');
+    try {
+      const response = await fetch('/api/config', { cache: 'no-store' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const config = await response.json();
+      if (!config || !Array.isArray(config.providers) || !config.providers.length) {
+        throw new Error('Пустой список провайдеров');
+      }
+
+      state.config = config;
+      if (Number.isFinite(config.maxInputChars)) {
+        els.problem.maxLength = config.maxInputChars;
+      }
+
+      state.compileAvailable = Boolean(config.compile?.available);
+      if (config.compile?.compiler) {
+        const match = String(config.compile.compiler).match(/(\d+\.\d+(?:\.\d+)?)/);
+        const version = match ? `g++ ${match[1]}` : 'g++';
+        els.compileBadge.textContent = `${version} · C++17`;
+        els.compileBadge.title = [config.compile.compiler, config.compile.sandbox].filter(Boolean).join(' · ');
+      }
+      if (Number.isFinite(config.compile?.runTimeoutMs)) {
+        els.runTimeoutLabel.textContent = String(Math.round(config.compile.runTimeoutMs / 1000));
+      }
+
+      const providers = config.providers;
+      const savedProvider = providers.find((item) => item.id === state.settings.provider);
+      const builtinProvider = providers.find((item) => item.id === 'builtin' && item.available);
+      const savedUsable = Boolean(
+        savedProvider &&
+          (savedProvider.requiresKey === false
+            ? savedProvider.available
+            : savedProvider.hasServerKey || (state.settings.keys[savedProvider.id] || '').trim()),
+      );
+
+      let provider;
+      if (builtinProvider && (!savedProvider || !savedUsable)) {
+        provider = builtinProvider;
+      } else if (savedProvider && (savedProvider.requiresKey !== false || savedProvider.available)) {
+        provider = savedProvider;
+      } else {
+        provider =
+          providers.find((item) => item.id === config.defaultProvider) ||
+          providers.find((item) => item.id === 'builtin' && item.available) ||
+          providers[0];
+      }
+      state.settings.provider = provider.id;
+
+      // Не тащим модель от другого провайдера; для локальной — всегда её модель.
+      if (!savedProvider || savedProvider.id !== provider.id || provider.requiresKey === false) {
+        state.settings.model = provider.defaultModel;
+      }
+      if (!state.settings.model) state.settings.model = provider.defaultModel;
+
+      for (const id of Object.keys(state.settings.keys)) {
+        if (!providers.some((item) => item.id === id)) delete state.settings.keys[id];
+      }
+
+      persistSettings();
+      updateInputLimit();
+      updateKeyUi();
+      setServerStatus('ok');
+    } catch (error) {
+      setServerStatus('error');
+      els.solveBtn.disabled = true;
+      els.keyStatusText.textContent = 'Сервер недоступен';
+      els.setupBar.hidden = true;
+      showError(
+        'Не удалось получить настройки с локального сервера. Проверьте, что он запущен, и обновите страницу.',
+        {
+          title: 'Сервер не отвечает',
+          code: 'SERVER_DOWN',
+          actions: [{ label: 'Обновить страницу', onClick: () => window.location.reload() }],
+        },
+      );
+      console.error(error);
+    }
+  }
+
+  function populateProviderSelect() {
+    els.providerSelect.replaceChildren();
+    for (const provider of state.config.providers) {
+      const option = document.createElement('option');
+      option.value = provider.id;
+      option.textContent =
+        provider.requiresKey === false && !provider.available
+          ? `${provider.label} (недоступен)`
+          : provider.label;
+      option.disabled = provider.requiresKey === false && !provider.available;
+      els.providerSelect.append(option);
+    }
+  }
+
+  function updateKeyHelp(provider) {
+    els.keyHelp.replaceChildren();
+    const link = document.createElement('a');
+    link.href = provider.keyUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Где взять ключ ↗';
+    els.keyHelp.append(link);
+  }
+
+  function syncDialogFields() {
+    if (!state.draft) return;
+    const provider = getProvider(state.draft.provider);
+    if (!provider) return;
+
+    const isLocal = provider.requiresKey === false;
+    els.providerSelect.value = provider.id;
+    els.apiKeyField.hidden = isLocal;
+    els.modelField.hidden = isLocal;
+    els.localNote.hidden = !isLocal;
+    els.settingsKeyNote.hidden = isLocal;
+    const builtinLimit = Number(state.config?.builtin?.limits?.perClientDaily) || 0;
+    els.localNote.textContent = isLocal
+      ? provider.available
+        ? `Локальная модель: ${provider.defaultModel}. API-ключ не нужен.${
+            builtinLimit
+              ? ` Лимит: ${builtinLimit} ${pluralRu(builtinLimit, ['запрос', 'запроса', 'запросов'])} в день на браузер.`
+              : ''
+          }`
+        : `Локальная модель ${provider.defaultModel} не запущена. Запустите Ollama и обновите страницу.`
+      : '';
+
+    els.apiKey.value = state.draft.keys[provider.id] || '';
+    els.apiKey.placeholder = provider.hasServerKey
+      ? 'Можно оставить пустым — ключ уже на сервере'
+      : 'Вставьте ключ';
+    els.modelInput.value = state.draft.model || provider.defaultModel;
+    els.modelInput.placeholder = provider.defaultModel;
+
+    els.serverKeyHint.hidden = isLocal || !provider.hasServerKey;
+    if (provider.hasServerKey && !isLocal) {
+      els.serverKeyHint.textContent = `На сервере уже задан ключ для ${provider.label}. Можно оставить поле пустым.`;
+    }
+
+    els.forgetKey.hidden = isLocal;
+    els.forgetKey.disabled = isLocal || !(state.draft.keys[provider.id] || '').trim();
+    updateThemeButtons(state.draft.theme || 'light');
+    if (!isLocal) updateKeyHelp(provider);
+
+    els.modelSuggestions.replaceChildren();
+    for (const model of provider.suggestedModels || []) {
+      const option = document.createElement('option');
+      option.value = model;
+      els.modelSuggestions.append(option);
+    }
+  }
+
+  function resetKeyVisibility() {
+    els.apiKey.type = 'password';
+    els.toggleKey.setAttribute('aria-pressed', 'false');
+    els.toggleKey.setAttribute('aria-label', 'Показать ключ');
+  }
+
+  function openSettings() {
+    if (!state.config) return;
+    state.draft = {
+      provider: state.settings.provider,
+      model: state.settings.model,
+      keys: { ...state.settings.keys },
+      theme: state.settings.theme,
+      themeChosen: state.settings.themeChosen,
+    };
+    populateProviderSelect();
+    resetKeyVisibility();
+    syncDialogFields();
+
+    if (typeof els.dialog.showModal === 'function') {
+      if (!els.dialog.open) els.dialog.showModal();
+    } else {
+      els.dialog.setAttribute('open', '');
+    }
+    document.documentElement.classList.add('dialog-open');
+
+    setTimeout(() => {
+      if (!els.dialog.open) return;
+      const provider = getProvider(state.draft?.provider);
+      const hasLocalKey = Boolean((state.draft?.keys[provider?.id] || '').trim());
+      if (provider?.requiresKey === false) els.providerSelect.focus();
+      else if (!hasLocalKey && !provider?.hasServerKey) els.apiKey.focus();
+      else els.providerSelect.focus();
+    }, 60);
+  }
+
+  function closeSettings() {
+    if (typeof els.dialog.close === 'function' && els.dialog.open) els.dialog.close();
+    else els.dialog.removeAttribute('open');
+    document.documentElement.classList.remove('dialog-open');
+    state.draft = null;
+    resetKeyVisibility();
+  }
+
+  function saveSettings() {
+    if (!state.draft) return;
+    const provider = getProvider(state.draft.provider);
+    if (!provider) return;
+
+    if (provider.requiresKey !== false) {
+      const key = els.apiKey.value.trim();
+      if (key) state.draft.keys[provider.id] = key;
+      else delete state.draft.keys[provider.id];
+    }
+
+    const model = provider.requiresKey === false
+      ? provider.defaultModel
+      : els.modelInput.value.trim() || provider.defaultModel;
+    state.settings.provider = provider.id;
+    state.settings.model = model;
+    state.settings.keys = { ...state.draft.keys };
+    state.settings.theme = ['light', 'dark', 'system'].includes(state.draft.theme)
+      ? state.draft.theme
+      : 'system';
+    state.settings.themeChosen = Boolean(state.draft.themeChosen || state.settings.themeChosen);
+
+    persistSettings();
+    applyTheme(state.settings.theme);
+    updateKeyUi();
+    hideError();
+    closeSettings();
+
+    if (provider.requiresKey === false && !provider.available) {
+      showToast('Настройки сохранены. Локальная модель не запущена.');
+    } else if (!hasKeyFor(provider)) {
+      showToast('Настройки сохранены. Ключ не задан.');
+    } else {
+      showToast('Настройки сохранены');
+    }
+  }
+
+  function fillExample(name) {
+    if (state.busy) return;
+    const text = EXAMPLES[name];
+    if (!text) return;
+    els.problem.value = text;
+    updateCharCount();
+    hideError();
+    els.problem.focus();
+    els.problem.setSelectionRange(text.length, text.length);
+  }
+
+  function renderInline(value) {
+    let html = escapeHtml(value);
+    html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+    html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    return html;
+  }
+
+  function renderExplanation(value) {
+    const text = String(value ?? '').trim();
+    if (!text) {
+      return '<p class="explanation-empty">Модель не приложила объяснение, но код можно проверить и запустить.</p>';
+    }
+
+    const chunks = [];
+    let paragraph = [];
+    let list = null;
+
+    const flushParagraph = () => {
+      if (!paragraph.length) return;
+      chunks.push(`<p>${renderInline(paragraph.join(' '))}</p>`);
+      paragraph = [];
+    };
+    const flushList = () => {
+      if (!list) return;
+      chunks.push(`<ul>${list.map((item) => `<li>${renderInline(item)}</li>`).join('')}</ul>`);
+      list = null;
+    };
+
+    for (const rawLine of text.split(/\r?\n/)) {
+      let line = rawLine.trim();
+      if (!line) {
+        flushParagraph();
+        flushList();
+        continue;
+      }
+
+      const heading = line.match(/^#{1,6}\s+(.+)$/);
+      if (heading) {
+        flushParagraph();
+        flushList();
+        chunks.push(`<p><strong>${renderInline(heading[1])}</strong></p>`);
+        continue;
+      }
+
+      const bullet = line.match(/^(?:[—–-]|•|\*)\s+(.+)$/);
+      const numbered = line.match(/^\d+[.)]\s+(.+)$/);
+      if (bullet || numbered) {
+        flushParagraph();
+        if (!list) list = [];
+        list.push((bullet || numbered)[1]);
+        continue;
+      }
+
+      flushList();
+      line = line.replace(/^Решени[ея]\s*:\s*/i, '');
+      paragraph.push(line);
+    }
+
+    flushParagraph();
+    flushList();
+    return chunks.join('');
+  }
+
+  function resetCopyButton() {
+    els.copyBtn.classList.remove('is-copied');
+    els.copyText.textContent = 'Скопировать код';
+    clearTimeout(state.copyTimer);
+  }
+
+  function resetCompilePanel() {
+    state.compileSeq += 1;
+    if (state.compileController) {
+      state.compileController.abort();
+      state.compileController = null;
+    }
+    state.compileBusy = false;
+    els.checkBtn.setAttribute('aria-expanded', 'false');
+    els.compileSection.hidden = true;
+    els.compileOutput.hidden = true;
+    els.compilerBlock.hidden = true;
+    els.runDetails.hidden = true;
+    els.compileOutputNote.hidden = true;
+    els.compileOutputNote.textContent = '';
+    els.compileStatus.className = 'compile-status';
+    els.compileStatus.textContent = '';
+    els.compilerLog.textContent = '';
+    els.programStdout.textContent = '';
+    els.programStderr.textContent = '';
+    els.programStdout.classList.remove('is-empty');
+    els.programStderr.classList.remove('is-empty');
+    els.runMeta.replaceChildren();
+    els.testInput.value = '';
+    els.testInput.readOnly = false;
+    setCompileBusy(false);
+  }
+
+  function setCompileBusy(busy) {
+    els.compileBtn.disabled = busy;
+    els.compileBtn.classList.toggle('is-loading', busy);
+    els.compileBtnText.textContent = busy ? 'Проверяю…' : 'Скомпилировать и запустить';
+    els.testInput.readOnly = busy;
+  }
+
+  function addRunChip(text, variant = '') {
+    const chip = make('span', `run-chip${variant ? ` ${variant}` : ''}`, text);
+    els.runMeta.append(chip);
+  }
+
+  function renderCompileError(message) {
+    els.compileOutput.hidden = false;
+    els.compileStatus.className = 'compile-status is-error';
+    els.compileStatus.textContent = 'Не удалось проверить код';
+    els.compilerBlock.hidden = true;
+    els.runDetails.hidden = true;
+    els.compileOutputNote.hidden = false;
+    els.compileOutputNote.className = 'compile-output-note is-error';
+    els.compileOutputNote.textContent = message;
+  }
+
+  function renderCompileResult(data) {
+    els.compileOutput.hidden = false;
+    els.compilerBlock.hidden = true;
+    els.runDetails.hidden = true;
+    els.compileOutputNote.hidden = true;
+    els.compileOutputNote.textContent = '';
+
+    const compiled = Boolean(data?.compiled);
+    const ran = Boolean(data?.ran);
+    const run = data?.run;
+    const timedOut = Boolean(run?.timedOut);
+    const failedRun = Boolean(run && (run.exitCode !== 0 || run.signal || timedOut));
+
+    if (!compiled) {
+      els.compileStatus.className = 'compile-status is-error';
+      els.compileStatus.textContent = 'Ошибка компиляции';
+    } else if (ran && failedRun) {
+      els.compileStatus.className = 'compile-status is-warn';
+      els.compileStatus.textContent = timedOut
+        ? 'Скомпилировано, но программа остановлена по лимиту времени'
+        : 'Скомпилировано, но программа завершилась с ошибкой';
+    } else if (ran) {
+      els.compileStatus.className = 'compile-status is-ok';
+      els.compileStatus.textContent = 'Компиляция прошла, программа выполнена';
+    } else {
+      els.compileStatus.className = 'compile-status is-ok';
+      els.compileStatus.textContent = 'Компиляция прошла';
+    }
+
+    const log = String(data?.compilerOutput || '').trim();
+    if (log) {
+      els.compilerBlock.hidden = false;
+      els.compilerLog.textContent = log;
+    }
+
+    if (!compiled || !ran || !run) return;
+
+    els.runDetails.hidden = false;
+    els.runMeta.replaceChildren();
+    const exitText = timedOut
+      ? 'таймаут'
+      : run.exitCode === 0
+        ? 'код 0'
+        : `код ${run.exitCode ?? '—'}`;
+    addRunChip(exitText, run.exitCode === 0 && !timedOut ? 'is-ok' : 'is-warn');
+    addRunChip(formatSeconds(Number(run.durationMs)));
+    if (run.truncated) addRunChip('вывод обрезан', 'is-warn');
+
+    const stdout = String(run.stdout || '');
+    const stderr = String(run.stderr || '');
+    els.programStdout.textContent = stdout || '(пусто)';
+    els.programStderr.textContent = stderr || '(пусто)';
+    els.programStdout.classList.toggle('is-empty', !stdout);
+    els.programStderr.classList.toggle('is-empty', !stderr);
+
+    const notes = [];
+    if (timedOut) {
+      notes.push(`Программа остановлена по лимиту времени (${Math.round((data.limits?.runTimeoutMs || 3000) / 1000)} с).`);
+    } else if (run.signal) {
+      notes.push(`Программа завершена сигналом ${run.signal}.`);
+    } else if (run.exitCode !== 0) {
+      notes.push(`Программа завершилась с кодом ${run.exitCode}.`);
+    }
+    if (run.truncated) notes.push('Вывод программы обрезан после 100 КБ.');
+    if (notes.length) {
+      els.compileOutputNote.hidden = false;
+      els.compileOutputNote.className = 'compile-output-note';
+      els.compileOutputNote.textContent = notes.join(' ');
+    }
+  }
+
+  async function runCompile() {
+    if (!state.currentCode || state.compileBusy) return;
+    if (!state.compileAvailable) {
+      els.compileSection.hidden = false;
+      renderCompileError(
+        'Проверка кода недоступна: на сервере не найдены g++ и/или bubblewrap. Установите их и перезапустите сервер.',
+      );
+      return;
+    }
+
+    const seq = ++state.compileSeq;
+    state.compileBusy = true;
+    setCompileBusy(true);
+    els.compileOutput.hidden = false;
+    els.compilerBlock.hidden = true;
+    els.runDetails.hidden = true;
+    els.compileOutputNote.hidden = true;
+    els.compileStatus.className = 'compile-status is-busy';
+    els.compileStatus.textContent = 'Компилирую и запускаю…';
+
+    const controller = new AbortController();
+    state.compileController = controller;
+    const timer = setTimeout(() => controller.abort(), 30000);
+
+    try {
+      const response = await fetch('/api/compile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code: state.currentCode,
+          input: els.testInput.value,
+          run: true,
+        }),
+        signal: controller.signal,
+      });
+      let data = null;
+      try {
+        data = await response.json();
+      } catch {
+        data = null;
+      }
+      if (seq !== state.compileSeq) return;
+      if (!response.ok) {
+        const error = new Error(data?.error || `Сервер проверки ответил кодом ${response.status}`);
+        error.code = data?.code;
+        throw error;
+      }
+      if (!data || typeof data.compiled !== 'boolean') {
+        throw new Error('Сервер вернул некорректный результат проверки.');
+      }
+      renderCompileResult(data);
+    } catch (error) {
+      if (seq !== state.compileSeq) return;
+      if (error.name === 'AbortError') {
+        renderCompileError('Проверка заняла слишком много времени и была прервана.');
+      } else if (error instanceof TypeError) {
+        renderCompileError('Нет связи с сервером проверки. Проверьте, что локальный сервер запущен.');
+      } else {
+        renderCompileError(error.message || 'Неизвестная ошибка проверки.');
+      }
+    } finally {
+      clearTimeout(timer);
+      if (seq === state.compileSeq) {
+        state.compileController = null;
+        state.compileBusy = false;
+        setCompileBusy(false);
+      }
+    }
+  }
+
+  function handleCheckClick() {
+    if (!state.currentCode) return;
+    const opening = els.compileSection.hidden;
+    els.compileSection.hidden = false;
+    els.checkBtn.setAttribute('aria-expanded', 'true');
+    if (opening) {
+      els.compileSection.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'nearest',
+      });
+      runCompile();
+    } else {
+      els.compileSection.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'nearest',
+      });
+    }
+  }
+
+  function renderResult(data) {
+    state.currentCode = data.code;
+    els.resultSection.hidden = false;
+
+    els.resultProvider.textContent = data.provider?.label || 'Нейросеть';
+    els.resultModel.textContent = data.model || '';
+    els.resultModel.title = data.model || '';
+    els.resultTime.textContent = formatSeconds(Number(data.elapsedMs));
+    const isDemo = data.mode === 'demo';
+    els.demoBadge.hidden = !isDemo;
+    els.demoNote.hidden = !isDemo;
+    const explanationLevel = ['brief', 'detailed', 'lines'].includes(data.explanationLevel)
+      ? data.explanationLevel
+      : state.settings.explanationLevel;
+    els.explanationTitle.textContent = EXPLANATION_TITLES[explanationLevel] || EXPLANATION_TITLES.detailed;
+    els.disclaimerText.textContent = 'Проверьте код и граничные случаи перед использованием.';
+
+    resetCopyButton();
+    resetCompilePanel();
+    els.checkBtn.hidden = false;
+
+    if (window.hljs) {
+      try {
+        els.solutionCode.innerHTML = window.hljs.highlight(data.code, {
+          language: 'cpp',
+          ignoreIllegals: true,
+        }).value;
+      } catch {
+        els.solutionCode.textContent = data.code;
+      }
+    } else {
+      els.solutionCode.textContent = data.code;
+    }
+
+    els.explanation.innerHTML = renderExplanation(data.explanation);
+    setServerStatus('ok');
+    els.resultSection.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  }
+
+  function startLoading() {
+    state.loadStartedAt = Date.now();
+    let messageIndex = 0;
+    els.loadingSection.hidden = false;
+    els.loadingStatus.textContent = LOADING_MESSAGES[0];
+    els.loadingTime.textContent = '0:00';
+    els.cancelBtn.disabled = false;
+    els.cancelBtn.textContent = 'Отменить';
+
+    clearInterval(state.statusTimer);
+    clearInterval(state.elapsedTimer);
+
+    state.statusTimer = setInterval(() => {
+      messageIndex = Math.min(messageIndex + 1, LOADING_MESSAGES.length - 1);
+      els.loadingStatus.textContent = LOADING_MESSAGES[messageIndex];
+    }, 5000);
+
+    const updateElapsed = () => {
+      const seconds = Math.floor((Date.now() - state.loadStartedAt) / 1000);
+      els.loadingTime.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+    };
+    state.elapsedTimer = setInterval(updateElapsed, 500);
+
+    setTimeout(() => {
+      els.loadingSection.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'nearest',
+      });
+    }, 60);
+  }
+
+  function stopLoadingTimers() {
+    clearInterval(state.statusTimer);
+    clearInterval(state.elapsedTimer);
+    clearTimeout(state.timeoutTimer);
+    state.statusTimer = null;
+    state.elapsedTimer = null;
+    state.timeoutTimer = null;
+  }
+
+  function hideLoading() {
+    els.loadingSection.hidden = true;
+    els.cancelBtn.disabled = false;
+    els.cancelBtn.textContent = 'Отменить';
+  }
+
+  function cancelSolve() {
+    if (!state.busy || !state.controller) return;
+    state.abortReason = 'user';
+    els.cancelBtn.disabled = true;
+    els.cancelBtn.textContent = 'Отменяю…';
+    els.loadingStatus.textContent = 'Отменяю запрос…';
+    state.controller.abort();
+  }
+
+  function extractError(response, data) {
+    const error = new Error(data?.error || `Сервер ответил кодом ${response.status}`);
+    error.code = data?.code || 'HTTP_ERROR';
+    error.retryAfter = data?.retryAfter || 0;
+    error.status = response.status;
+    return error;
+  }
+
+  async function solve({ demo = false } = {}) {
+    if (state.busy || !state.config) return;
+
+    const problem = els.problem.value.trim();
+    if (problem.length < 3) {
+      els.problem.focus();
+      showError('Вставьте условие задачи — хотя бы пару слов или пример ввода.', {
+        title: 'Пока нечего решать',
+        code: 'EMPTY_TASK',
+        actions: [],
+      });
+      return;
+    }
+
+    let provider = null;
+    if (!demo) {
+      provider = getProvider();
+      if (!provider) {
+        showError('Не удалось определить провайдера. Откройте настройки и выберите его.', {
+          title: 'Нет провайдера',
+          actions: [{ label: 'Открыть настройки', onClick: openSettings }],
+        });
+        return;
+      }
+      if (provider.requiresKey === false) {
+        if (!provider.available) {
+          showError(
+            'Локальная модель не запущена. Запустите Ollama, проверьте модель в настройках или добавьте свой API-ключ.',
+            {
+              title: 'Модель не запущена',
+              code: 'BUILTIN_UNAVAILABLE',
+              actions: [
+                { label: 'Настройки', onClick: openSettings },
+                { label: 'Демо', onClick: handleDemo },
+              ],
+            },
+          );
+          return;
+        }
+      } else if (!hasKeyFor(provider)) {
+        openSettings();
+        showToast('Сначала добавьте API-ключ');
+        return;
+      }
+    }
+
+    hideError();
+    els.resultSection.hidden = true;
+    state.currentCode = '';
+    resetCompilePanel();
+    setBusy(true);
+    startLoading();
+
+    const controller = new AbortController();
+    state.controller = controller;
+    state.abortReason = '';
+
+    const baseTimeout = provider?.requiresKey === false
+      ? (Number(state.config.builtin?.limits?.timeoutMs) || 180000) * 3
+      : Number(state.config.requestTimeoutMs) || 120000;
+    const timeoutMs = Math.min(600000, Math.max(30000, baseTimeout + 15000));
+    state.timeoutTimer = setTimeout(() => {
+      state.abortReason = 'timeout';
+      controller.abort();
+    }, timeoutMs);
+
+    const headers = { 'Content-Type': 'application/json' };
+    if (!demo) {
+      const localKey = (state.settings.keys[provider.id] || '').trim();
+      if (localKey) headers['X-Provider-Key'] = localKey;
+    }
+
+    const payload = {
+      problem,
+      provider: demo ? 'demo' : provider.id,
+      model: demo ? undefined : state.settings.model || provider.defaultModel,
+      explanationLevel: state.settings.explanationLevel,
+    };
+
+    try {
+      const response = await fetch('/api/solve', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+      let data = null;
+      try {
+        data = await response.json();
+      } catch {
+        data = null;
+      }
+      if (!response.ok) throw extractError(response, data);
+      if (!data || typeof data.code !== 'string' || !data.code.trim()) {
+        throw Object.assign(new Error('Сервер вернул пустое решение. Попробуйте ещё раз.'), {
+          code: 'EMPTY_RESPONSE',
+        });
+      }
+
+      stopLoadingTimers();
+      hideLoading();
+      renderResult(data);
+    } catch (error) {
+      stopLoadingTimers();
+      hideLoading();
+
+      if (error.name === 'AbortError') {
+        if (state.abortReason === 'timeout') {
+          showError(
+            'Запрос выполнялся слишком долго. Модель могла не успеть ответить — попробуйте ещё раз или выберите более быструю модель.',
+            { title: 'Превышено время ожидания', code: 'TIMEOUT', actions: retryActions() },
+          );
+        } else {
+          showToast('Запрос отменён');
+        }
+      } else if (error instanceof TypeError) {
+        setServerStatus('error');
+        showError(
+          'Похоже, локальный сервер перестал отвечать. Проверьте терминал, где запущен ./start.sh, и попробуйте снова.',
+          { title: 'Нет связи с сервером', code: 'NETWORK', actions: retryActions() },
+        );
+      } else {
+        const code = error.code || 'ERROR';
+        showError(error.message || 'Неизвестная ошибка. Попробуйте ещё раз.', {
+          title: ERROR_TITLES[code] || 'Не получилось решить',
+          code,
+          retryAfter: error.retryAfter,
+          actions: errorActionsFor(code),
+        });
+      }
+    } finally {
+      state.controller = null;
+      setBusy(false);
+      updateKeyUi();
+    }
+  }
+
+  function handleDemo() {
+    if (!state.config?.demoEnabled) {
+      showToast('Демо-режим отключён на сервере');
+      return;
+    }
+    if (!els.problem.value.trim()) {
+      els.problem.value = EXAMPLES.sum;
+      updateCharCount();
+    }
+    solve({ demo: true });
+  }
+
+  async function copySolution() {
+    const code = state.currentCode;
+    if (!code) return;
+
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(code);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+
+    if (!copied) {
+      const area = document.createElement('textarea');
+      area.value = code;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '-1000px';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      try {
+        copied = document.execCommand('copy');
+      } catch {
+        copied = false;
+      }
+      area.remove();
+    }
+
+    if (!copied) {
+      showToast('Не удалось скопировать. Выделите код вручную.');
+      return;
+    }
+
+    els.copyBtn.classList.add('is-copied');
+    els.copyText.textContent = 'Скопировано';
+    clearTimeout(state.copyTimer);
+    state.copyTimer = setTimeout(resetCopyButton, 2200);
+    showToast('Код скопирован');
+  }
+
+  function bindEvents() {
+    // Composer
+    els.solveBtn.addEventListener('click', () => solve());
+    els.problem.addEventListener('input', () => {
+      updateCharCount();
+      if (!els.errorBox.hidden) hideError();
+    });
+    els.problem.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+        event.preventDefault();
+        solve();
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+        if (els.dialog.open || event.target.closest?.('dialog')) return;
+        event.preventDefault();
+        solve();
+      }
+    });
+
+    document.querySelectorAll('[data-example]').forEach((button) => {
+      button.addEventListener('click', () => fillExample(button.dataset.example));
+    });
+
+    els.keyStatus.addEventListener('click', openSettings);
+    els.openSettings.addEventListener('click', openSettings);
+    els.footerSettings.addEventListener('click', openSettings);
+    els.setupSettingsBtn.addEventListener('click', openSettings);
+    els.setupDemoBtn.addEventListener('click', handleDemo);
+    els.demoNoteSettings.addEventListener('click', openSettings);
+    els.cancelBtn.addEventListener('click', cancelSolve);
+    els.copyBtn.addEventListener('click', copySolution);
+    els.checkBtn.addEventListener('click', handleCheckClick);
+    els.compileBtn.addEventListener('click', runCompile);
+
+    // Settings dialog
+    els.closeSettings.addEventListener('click', closeSettings);
+    els.cancelSettings.addEventListener('click', closeSettings);
+    els.settingsForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      saveSettings();
+    });
+    els.dialog.addEventListener('click', (event) => {
+      if (event.target === els.dialog) closeSettings();
+    });
+    els.dialog.addEventListener('close', () => {
+      document.documentElement.classList.remove('dialog-open');
+      state.draft = null;
+      resetKeyVisibility();
+    });
+    els.providerSelect.addEventListener('change', () => {
+      if (!state.draft) return;
+      const provider = getProvider(els.providerSelect.value);
+      if (!provider) return;
+      state.draft.provider = provider.id;
+      state.draft.model = provider.defaultModel;
+      resetKeyVisibility();
+      syncDialogFields();
+    });
+    els.apiKey.addEventListener('input', () => {
+      if (!state.draft) return;
+      const id = state.draft.provider;
+      const value = els.apiKey.value.trim();
+      if (value) state.draft.keys[id] = els.apiKey.value;
+      else delete state.draft.keys[id];
+      els.forgetKey.disabled = !value;
+    });
+    els.modelInput.addEventListener('input', () => {
+      if (state.draft) state.draft.model = els.modelInput.value;
+    });
+    els.toggleKey.addEventListener('click', () => {
+      const show = els.apiKey.type === 'password';
+      els.apiKey.type = show ? 'text' : 'password';
+      els.toggleKey.setAttribute('aria-pressed', String(show));
+      els.toggleKey.setAttribute('aria-label', show ? 'Скрыть ключ' : 'Показать ключ');
+    });
+    document.querySelectorAll('[data-explanation-level]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const level = button.dataset.explanationLevel;
+        if (!['brief', 'detailed', 'lines'].includes(level)) return;
+        state.settings.explanationLevel = level;
+        persistSettings();
+        updateExplanationButtons(level);
+      });
+    });
+    document.querySelectorAll('[data-theme-choice]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (!state.draft) return;
+        state.draft.theme = button.dataset.themeChoice;
+        state.draft.themeChosen = true;
+        updateThemeButtons(state.draft.theme);
+      });
+    });
+    els.forgetKey.addEventListener('click', () => {
+      if (!state.draft) return;
+      delete state.draft.keys[state.draft.provider];
+      els.apiKey.value = '';
+      els.forgetKey.disabled = true;
+      showToast('Ключ будет удалён после сохранения');
+    });
+  }
+
+  async function init() {
+    cacheElements();
+    loadStoredSettings();
+    applyTheme();
+    const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+    themeMedia.addEventListener?.('change', () => {
+      if (state.settings.theme === 'system') applyTheme('system');
+    });
+    bindEvents();
+    updateExplanationButtons();
+    updateCharCount();
+    await loadConfig();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();

@@ -1,0 +1,16 @@
+{
+  "name": "cpp-solve",
+  "version": "0.3.1",
+  "private": true,
+  "type": "module",
+  "description": "Локальный веб-сервис: решает учебные задачи по C++ с помощью API нейросети",
+  "scripts": {
+    "start": "node server/index.mjs",
+    "dev": "node --watch server/index.mjs",
+    "test": "node --test test/*.test.mjs",
+    "tunnel": "./tunnel.sh"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
