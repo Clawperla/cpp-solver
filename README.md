@@ -2,6 +2,8 @@
 
 Локальное веб-приложение для учебных задач по C++. Условие вводится в браузере, ответ приходит в виде программы на C++17 с объяснением. По умолчанию используется локальная модель Ollama, API-ключ не требуется.
 
+Скачать архив: [cpp-solver-main.zip](https://github.com/Clawperla/cpp-solver/archive/refs/heads/main.zip).
+
 ## Возможности
 
 - решение задач через локальную модель `qwen2.5-coder:3b`;
@@ -27,7 +29,7 @@ Docker не требуется.
 
 ### Windows
 
-1. Скачайте репозиторий: **Code → Download ZIP** на [GitHub](https://github.com/Clawperla/cpp-solver).
+1. Скачайте архив: [cpp-solver-main.zip](https://github.com/Clawperla/cpp-solver/archive/refs/heads/main.zip) или **Code → Download ZIP** на GitHub.
 2. Распакуйте архив в папку без системных ограничений, например `C:\cpp-solver`.
 3. Запустите `install.cmd`.
 
@@ -53,10 +55,10 @@ cd cpp-solver
 ./install.sh
 ```
 
-Если архив скачан вручную:
+Если архив скачан вручную, распакуйте его и выполните:
 
 ```bash
-cd cpp-solver
+cd cpp-solver-main
 chmod +x install.sh
 ./install.sh
 ```
