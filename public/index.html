@@ -345,7 +345,18 @@
       </div>
 
       <div class="field">
-        <span class="field-label">Оформление</span>
+        <span class="field-label">Стиль</span>
+        <div class="theme-switch style-switch" role="group" aria-label="Стиль оформления">
+          <button type="button" class="theme-option style-option" data-style-choice="classic" aria-pressed="true">Классика</button>
+          <button type="button" class="theme-option style-option" data-style-choice="terminal" aria-pressed="false">Терминал</button>
+          <button type="button" class="theme-option style-option" data-style-choice="paper" aria-pressed="false">Бумага</button>
+          <button type="button" class="theme-option style-option" data-style-choice="contrast" aria-pressed="false">Контраст</button>
+        </div>
+        <p class="field-hint">Стиль сохранится в этом браузере.</p>
+      </div>
+
+      <div class="field" id="themeField">
+        <span class="field-label">Тема</span>
         <div class="theme-switch" role="group" aria-label="Тема оформления">
           <button type="button" class="theme-option" data-theme-choice="light" aria-pressed="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

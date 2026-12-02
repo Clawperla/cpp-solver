@@ -63,7 +63,7 @@
 
   const state = {
     config: null,
-    settings: { provider: '', model: '', keys: {}, theme: 'system', themeChosen: false, explanationLevel: 'detailed' },
+    settings: { provider: '', model: '', keys: {}, style: 'classic', theme: 'system', themeChosen: false, explanationLevel: 'detailed' },
     busy: false,
     controller: null,
     abortReason: '',
@@ -186,6 +186,7 @@
       providerSelect: $('#providerSelect'),
       apiKeyField: $('#apiKeyField'),
       modelField: $('#modelField'),
+      themeField: $('#themeField'),
       localNote: $('#localNote'),
       settingsKeyNote: $('#settingsKeyNote'),
       apiKey: $('#apiKey'),
@@ -217,6 +218,9 @@
         else state.settings.theme = 'system';
       }
       state.settings.themeChosen = data.themeChosen === true;
+      if (['classic', 'terminal', 'paper', 'contrast'].includes(data.style)) {
+        state.settings.style = data.style;
+      }
       if (['brief', 'detailed', 'lines'].includes(data.explanationLevel)) {
         state.settings.explanationLevel = data.explanationLevel;
       }
@@ -247,6 +251,40 @@
     return preference === 'dark' ? 'dark' : 'light';
   }
 
+  const STYLE_VALUES = ['classic', 'terminal', 'paper', 'contrast'];
+  const STYLE_THEME = { classic: null, terminal: 'dark', paper: 'light', contrast: 'dark' };
+  const STYLE_COLOR = { classic: null, terminal: '#050805', paper: '#f2ecdf', contrast: '#000000' };
+
+  function normalizeStyle(value) {
+    return STYLE_VALUES.includes(value) ? value : 'classic';
+  }
+
+  function updateStyleButtons(style = state.settings.style) {
+    const safe = normalizeStyle(style);
+    document.querySelectorAll('[data-style-choice]').forEach((button) => {
+      const active = button.dataset.styleChoice === safe;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function applyStyle(style = state.settings.style) {
+    const safe = normalizeStyle(style);
+    const root = document.documentElement;
+    if (safe === 'classic') {
+      delete root.dataset.style;
+      applyTheme(state.settings.theme);
+    } else {
+      root.dataset.style = safe;
+      root.dataset.theme = STYLE_THEME[safe];
+      root.dataset.themePreference = safe;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = STYLE_COLOR[safe];
+      updateThemeButtons(state.settings.theme);
+    }
+    updateStyleButtons(safe);
+  }
+
   function updateThemeButtons(preference) {
     document.querySelectorAll('[data-explanation-level]').forEach((button) => {
       button.addEventListener('click', () => {
@@ -265,6 +303,7 @@
   }
 
   function applyTheme(preference = state.settings.theme) {
+    if (normalizeStyle(state.settings.style) !== 'classic') return;
     const theme = resolveTheme(preference);
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.themePreference = preference;
@@ -582,7 +621,10 @@
     if (!provider) return;
 
     const isLocal = provider.requiresKey === false;
+    const style = normalizeStyle(state.draft.style);
     els.providerSelect.value = provider.id;
+    els.themeField.hidden = style !== 'classic';
+    updateStyleButtons(style);
     els.apiKeyField.hidden = isLocal;
     els.modelField.hidden = isLocal;
     els.localNote.hidden = !isLocal;
@@ -635,6 +677,7 @@
       provider: state.settings.provider,
       model: state.settings.model,
       keys: { ...state.settings.keys },
+      style: state.settings.style,
       theme: state.settings.theme,
       themeChosen: state.settings.themeChosen,
     };
@@ -684,13 +727,14 @@
     state.settings.provider = provider.id;
     state.settings.model = model;
     state.settings.keys = { ...state.draft.keys };
+    state.settings.style = normalizeStyle(state.draft.style);
     state.settings.theme = ['light', 'dark', 'system'].includes(state.draft.theme)
       ? state.draft.theme
       : 'system';
     state.settings.themeChosen = Boolean(state.draft.themeChosen || state.settings.themeChosen);
 
     persistSettings();
-    applyTheme(state.settings.theme);
+    applyStyle(state.settings.style);
     updateKeyUi();
     hideError();
     closeSettings();
@@ -1385,6 +1429,14 @@
         updateThemeButtons(state.draft.theme);
       });
     });
+    document.querySelectorAll('[data-style-choice]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (!state.draft) return;
+        state.draft.style = normalizeStyle(button.dataset.styleChoice);
+        updateStyleButtons(state.draft.style);
+        els.themeField.hidden = state.draft.style !== 'classic';
+      });
+    });
     els.forgetKey.addEventListener('click', () => {
       if (!state.draft) return;
       delete state.draft.keys[state.draft.provider];
@@ -1397,10 +1449,10 @@
   async function init() {
     cacheElements();
     loadStoredSettings();
-    applyTheme();
+    applyStyle();
     const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
     themeMedia.addEventListener?.('change', () => {
-      if (state.settings.theme === 'system') applyTheme('system');
+      if (state.settings.style === 'classic' && state.settings.theme === 'system') applyTheme('system');
     });
     bindEvents();
     updateExplanationButtons();
