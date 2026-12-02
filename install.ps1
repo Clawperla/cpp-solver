@@ -1,9 +1,13 @@
 param(
-    [switch]$NoStart
+    [switch]$NoStart,
+    [switch]$Yes,
+    [string]$Components = ""
 )
 
 $ErrorActionPreference = "Stop"
 Set-Location -LiteralPath $PSScriptRoot
+
+$ModelName = if ($env:OLLAMA_MODEL) { $env:OLLAMA_MODEL } else { "qwen2.5-coder:3b" }
 
 function Refresh-Path {
     $machine = [Environment]::GetEnvironmentVariable("Path", "Machine")
@@ -17,10 +21,20 @@ function Test-Node {
     return $major -ge 20
 }
 
+function Test-Ollama {
+    return [bool](Get-Command ollama -ErrorAction SilentlyContinue)
+}
+
+function Test-Model {
+    if (-not (Test-Ollama)) { return $false }
+    $list = & ollama list 2>$null
+    return [bool]($list | Select-String -SimpleMatch $ModelName)
+}
+
 function Install-WithWinget {
     param([string]$Id, [string]$Name)
     if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
-        Write-Host "winget не найден. Установите $Name вручную: https://ollama.com/download / https://nodejs.org/" -ForegroundColor Red
+        Write-Host "winget не найден. Установите $Name вручную." -ForegroundColor Red
         exit 1
     }
     Write-Host "Устанавливаю $Name…"
@@ -28,45 +42,183 @@ function Install-WithWinget {
     Refresh-Path
 }
 
+function Show-Status {
+    Write-Host "Текущее состояние:"
+    if (Test-Node) {
+        Write-Host "  Node.js:       $(& node -v)"
+    } else {
+        Write-Host "  Node.js:       нет или версия ниже 20"
+    }
+    if (Test-Ollama) {
+        Write-Host "  Ollama:        установлена"
+    } else {
+        Write-Host "  Ollama:        нет"
+    }
+    if (Test-Model) {
+        Write-Host "  Модель:        $ModelName установлена"
+    } else {
+        Write-Host "  Модель:        $ModelName нет"
+    }
+    Write-Host "  Проверка C++:  недоступна на Windows (нужен WSL2)"
+    Write-Host
+}
+
+function Install-Node {
+    if (Test-Node) {
+        Write-Host "Node.js уже установлен: $(& node -v)"
+        return $true
+    }
+    Install-WithWinget -Id "OpenJS.NodeJS.LTS" -Name "Node.js 20 LTS"
+    if (-not (Test-Node)) {
+        Write-Host "Node.js установлен, но текущая консоль его не видит." -ForegroundColor Yellow
+        Write-Host "Закройте окно, откройте PowerShell заново и запустите install.cmd ещё раз."
+        return $false
+    }
+    Write-Host "Node.js: $(& node -v)"
+    return $true
+}
+
+function Install-Ollama {
+    if (Test-Ollama) {
+        Write-Host "Ollama уже установлена."
+        return $true
+    }
+    Install-WithWinget -Id "Ollama.Ollama" -Name "Ollama"
+    if (-not (Test-Ollama)) {
+        Write-Host "Ollama установлена, но текущая консоль её не видит." -ForegroundColor Yellow
+        Write-Host "Закройте окно, откройте PowerShell заново и запустите install.cmd ещё раз."
+        return $false
+    }
+    return $true
+}
+
+function Install-Model {
+    if (-not (Test-Ollama)) {
+        Write-Host "Для модели нужна Ollama." -ForegroundColor Red
+        return $false
+    }
+    Write-Host "Проверяю модель $ModelName…"
+    & "$PSScriptRoot\setup-model.ps1"
+    return $?
+}
+
+$DoNode = $true
+$DoOllama = $true
+$DoModel = $true
+$DoStart = $true
+
+function Use-All {
+    $script:DoNode = $true
+    $script:DoOllama = $true
+    $script:DoModel = $true
+    $script:DoStart = $true
+}
+
+function Use-None {
+    $script:DoNode = $false
+    $script:DoOllama = $false
+    $script:DoModel = $false
+    $script:DoStart = $false
+}
+
+if ($Yes) {
+    Use-All
+} elseif ($Components) {
+    if ($Components -eq "all") {
+        Use-All
+    } else {
+        Use-None
+        foreach ($part in ($Components -split ',')) {
+            switch ($part.Trim()) {
+                "node" { $DoNode = $true }
+                "ollama" { $DoOllama = $true }
+                "model" { $DoModel = $true }
+                "start" { $DoStart = $true }
+                "" { }
+                default {
+                    Write-Host "Неизвестный компонент: $part" -ForegroundColor Red
+                    exit 1
+                }
+            }
+        }
+    }
+} else {
+    Show-Status
+    Write-Host "Что установить? Введите номера через пробел, Enter — всё:"
+    Write-Host "  1) Node.js 20+                  $(if (Test-Node) { '[уже есть]' } else { '[нужно]' })"
+    Write-Host "  2) Ollama                       $(if (Test-Ollama) { '[уже есть]' } else { '[нужно]' })"
+    Write-Host "  3) Модель $ModelName (2,1 ГБ)  $(if (Test-Model) { '[уже есть]' } else { '[нужно]' })"
+    Write-Host "  4) Запустить сервер после установки [да]"
+    Write-Host "  q) Выйти"
+    Write-Host
+
+    while ($true) {
+        $answer = Read-Host "Номера"
+        if ([string]::IsNullOrWhiteSpace($answer)) {
+            Use-All
+            break
+        }
+        if ($answer -match '^[qQй]$') {
+            Write-Host "Отменено."
+            exit 0
+        }
+        Use-None
+        $ok = $true
+        foreach ($token in ($answer -split '\s+')) {
+            switch ($token) {
+                "1" { $DoNode = $true }
+                "2" { $DoOllama = $true }
+                "3" { $DoModel = $true }
+                "4" { $DoStart = $true }
+                "" { }
+                default {
+                    Write-Host "Нет такого пункта: $token"
+                    $ok = $false
+                }
+            }
+        }
+        if ($ok) { break }
+    }
+}
+
+if ($NoStart) { $DoStart = $false }
+
+if ($DoModel -and -not (Test-Ollama) -and -not $DoOllama) {
+    Write-Host "Модель требует Ollama — добавляю Ollama в установку."
+    $DoOllama = $true
+}
+
 Write-Host
 Write-Host "C++ Solver — установка для Windows"
 Write-Host "──────────────────────────────────"
 
+if ($DoNode) {
+    Install-Node | Out-Null
+}
+if ($DoOllama) {
+    Install-Ollama | Out-Null
+}
+if ($DoModel) {
+    if (Test-Ollama) {
+        Install-Model | Out-Null
+    } else {
+        Write-Host "Ollama не установлена — модель пропущена." -ForegroundColor Yellow
+    }
+}
+
 if (-not (Test-Node)) {
-    Install-WithWinget -Id "OpenJS.NodeJS.LTS" -Name "Node.js 20 LTS"
+    Write-Host "Node.js не установлен — сервер запустить нельзя." -ForegroundColor Red
+}
+if ($DoModel -and -not (Test-Model)) {
+    Write-Host "Модель не установлена. Встроенный доступ будет недоступен." -ForegroundColor Yellow
+}
+
+if ($DoStart) {
     if (-not (Test-Node)) {
-        Write-Host "Node.js установлен, но текущая консоль его ещё не видит." -ForegroundColor Yellow
-        Write-Host "Закройте это окно, откройте PowerShell заново и запустите install.cmd ещё раз."
         exit 1
     }
-}
-Write-Host "Node.js: $(& node -v)"
-
-if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) {
-    Install-WithWinget -Id "Ollama.Ollama" -Name "Ollama"
-    if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) {
-        Write-Host "Ollama установлена, но текущая консоль её ещё не видит." -ForegroundColor Yellow
-        Write-Host "Закройте это окно, откройте PowerShell заново и запустите install.cmd ещё раз."
-        exit 1
-    }
-}
-Write-Host "Ollama: установлена"
-
-Write-Host
-Write-Host "Проверяю и при необходимости скачиваю модель…"
-& "$PSScriptRoot\setup-model.ps1"
-if (-not $?) {
-    Write-Host "Установка модели завершилась с ошибкой." -ForegroundColor Red
-    exit 1
-}
-
-Write-Host
-Write-Host "Установка завершена."
-Write-Host "Локальный адрес: http://localhost:8787"
-
-if ($NoStart) {
+    Write-Host "Запускаю сервер: http://localhost:8787"
+    & "$PSScriptRoot\start.ps1"
+} else {
     Write-Host "Запуск: .\start.cmd"
-    exit 0
 }
-
-& "$PSScriptRoot\start.ps1"
