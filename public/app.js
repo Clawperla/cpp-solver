@@ -70,6 +70,8 @@
     controller: null,
     abortReason: '',
     currentCode: '',
+    currentProblem: '',
+    currentExplanation: '',
     elapsedTimer: null,
     statusTimer: null,
     timeoutTimer: null,
@@ -214,6 +216,14 @@
       demoNoteSettings: $('#demoNoteSettings'),
       copyBtn: $('#copyBtn'),
       copyText: $('#copyText'),
+      copyExplanationBtn: $('#copyExplanationBtn'),
+      downloadBtn: $('#downloadBtn'),
+      printBtn: $('#printBtn'),
+      aboutBtn: $('#aboutBtn'),
+      aboutDialog: $('#aboutDialog'),
+      aboutList: $('#aboutList'),
+      closeAbout: $('#closeAbout'),
+      closeAboutBtn: $('#closeAboutBtn'),
       checkBtn: $('#checkBtn'),
       checkBtnText: $('#checkBtnText'),
       compileSection: $('#compileSection'),
@@ -455,6 +465,7 @@
       return;
     }
     closeHistory();
+    state.currentProblem = item.problem;
     els.problem.value = item.problem;
     updateCharCount();
     hideError();
@@ -1285,6 +1296,7 @@
 
   function renderResult(data) {
     state.currentCode = data.code;
+    state.currentExplanation = data.explanation || '';
     els.resultSection.hidden = false;
 
     els.resultProvider.textContent = data.provider?.label || 'Нейросеть';
@@ -1437,6 +1449,8 @@
     hideError();
     els.resultSection.hidden = true;
     state.currentCode = '';
+    state.currentProblem = problem;
+    state.currentExplanation = '';
     resetCompilePanel();
     setBusy(true);
     startLoading();
@@ -1542,14 +1556,11 @@
     solve({ demo: true });
   }
 
-  async function copySolution() {
-    const code = state.currentCode;
-    if (!code) return;
-
+  async function copyTextToClipboard(text) {
     let copied = false;
     try {
       if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(code);
+        await navigator.clipboard.writeText(text);
         copied = true;
       }
     } catch {
@@ -1558,7 +1569,7 @@
 
     if (!copied) {
       const area = document.createElement('textarea');
-      area.value = code;
+      area.value = text;
       area.setAttribute('readonly', '');
       area.style.position = 'fixed';
       area.style.top = '-1000px';
@@ -1572,17 +1583,156 @@
       }
       area.remove();
     }
+    return copied;
+  }
 
+  async function copySolution() {
+    const code = state.currentCode;
+    if (!code) return;
+    const copied = await copyTextToClipboard(code);
     if (!copied) {
       showToast('Не удалось скопировать. Выделите код вручную.');
       return;
     }
-
     els.copyBtn.classList.add('is-copied');
     els.copyText.textContent = 'Скопировано';
     clearTimeout(state.copyTimer);
     state.copyTimer = setTimeout(resetCopyButton, 2200);
     showToast('Код скопирован');
+  }
+
+  async function copyExplanation() {
+    const text = state.currentExplanation;
+    if (!text) return;
+    const copied = await copyTextToClipboard(text);
+    showToast(copied ? 'Объяснение скопировано' : 'Не удалось скопировать объяснение');
+  }
+
+  function downloadSolution() {
+    const code = state.currentCode;
+    if (!code) return;
+    const stamp = new Date().toISOString().slice(0, 16).replace('T', '-').replace(':', '');
+    const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `cpp-solution-${stamp}.cpp`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Файл .cpp скачан');
+  }
+
+  function printReport() {
+    if (!state.currentCode) return;
+    document.querySelector('.print-report')?.remove();
+
+    const report = document.createElement('article');
+    report.className = 'print-report';
+    const title = document.createElement('h1');
+    title.textContent = 'Решение задачи по C++';
+    const meta = document.createElement('p');
+    meta.className = 'print-meta';
+    meta.textContent = [
+      els.resultProvider.textContent,
+      els.resultModel.textContent,
+      new Date().toLocaleString('ru-RU'),
+    ].filter(Boolean).join(' · ');
+
+    const taskTitle = document.createElement('h2');
+    taskTitle.textContent = 'Условие задачи';
+    const task = document.createElement('pre');
+    task.className = 'print-text';
+    task.textContent = state.currentProblem || els.problem.value.trim();
+
+    const codeTitle = document.createElement('h2');
+    codeTitle.textContent = 'Код';
+    const code = document.createElement('pre');
+    code.className = 'print-code';
+    code.textContent = state.currentCode;
+
+    const explanationTitle = document.createElement('h2');
+    explanationTitle.textContent = 'Объяснение';
+    const explanation = document.createElement('p');
+    explanation.className = 'print-text';
+    explanation.textContent = state.currentExplanation;
+
+    const footer = document.createElement('p');
+    footer.className = 'print-footer';
+    footer.textContent = 'C++ Solver · GPL-3.0-or-later';
+
+    report.append(title, meta, taskTitle, task, codeTitle, code, explanationTitle, explanation, footer);
+    document.body.append(report);
+    document.body.classList.add('printing');
+
+    const cleanup = () => {
+      report.remove();
+      document.body.classList.remove('printing');
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup, { once: true });
+    window.print();
+    setTimeout(cleanup, 60000);
+  }
+
+  function addAboutRow(label, value) {
+    const row = document.createElement('div');
+    row.className = 'about-row';
+    const key = document.createElement('span');
+    key.className = 'about-label';
+    key.textContent = label;
+    const val = document.createElement('strong');
+    val.className = 'about-value';
+    val.textContent = String(value);
+    row.append(key, val);
+    els.aboutList.append(row);
+  }
+
+  function openAbout() {
+    const provider = getProvider();
+    const builtin = state.config?.builtin;
+    const compile = state.config?.compile;
+    const lifecycle = builtin?.lifecycle?.mode;
+    const lifecycleText = {
+      external: 'внешняя служба',
+      owned: 'запущена сервером',
+      unavailable: 'недоступна',
+      disabled: 'выключена',
+      stopped: 'остановлена',
+      unloaded: 'модель выгружена',
+    }[lifecycle] || 'неизвестно';
+
+    els.aboutList.replaceChildren();
+    addAboutRow('Версия приложения', state.config?.version || '—');
+    addAboutRow('Сервер', els.serverStatusText.textContent || '—');
+    addAboutRow('Адрес', window.location.host || 'локальный файл');
+    addAboutRow('Провайдер', provider?.label || 'не выбран');
+    addAboutRow('Модель', state.settings.model || provider?.defaultModel || '—');
+    addAboutRow('Встроенный доступ', builtin?.available ? 'доступен' : 'недоступен');
+    addAboutRow('Ollama', lifecycleText);
+    addAboutRow('Проверка C++', compile?.available ? `${compile.compiler} + ${compile.sandbox}` : 'недоступна');
+    addAboutRow('Запросов на браузер', builtin?.limits?.perClientDaily ?? '—');
+    addAboutRow('Запросов всего в день', builtin?.limits?.dailyRequests ?? '—');
+    addAboutRow('История', `${state.history.length} из ${HISTORY_MAX}`);
+    addAboutRow('Лицензия', 'GPL-3.0-or-later');
+
+    if (typeof els.aboutDialog.showModal === 'function') {
+      if (!els.aboutDialog.open) els.aboutDialog.showModal();
+    } else {
+      els.aboutDialog.setAttribute('open', '');
+    }
+    document.documentElement.classList.add('dialog-open');
+    setTimeout(() => els.closeAbout.focus(), 50);
+  }
+
+  function closeAbout() {
+    if (typeof els.aboutDialog.close === 'function' && els.aboutDialog.open) {
+      els.aboutDialog.close();
+    } else {
+      els.aboutDialog.removeAttribute('open');
+    }
+    document.documentElement.classList.remove('dialog-open');
   }
 
   function openTour() {
@@ -1805,6 +1955,16 @@
     els.demoNoteSettings.addEventListener('click', openSettings);
     els.cancelBtn.addEventListener('click', cancelSolve);
     els.copyBtn.addEventListener('click', copySolution);
+    els.copyExplanationBtn.addEventListener('click', copyExplanation);
+    els.downloadBtn.addEventListener('click', downloadSolution);
+    els.printBtn.addEventListener('click', printReport);
+    els.aboutBtn.addEventListener('click', openAbout);
+    els.closeAbout.addEventListener('click', closeAbout);
+    els.closeAboutBtn.addEventListener('click', closeAbout);
+    els.aboutDialog.addEventListener('close', () => {
+      document.documentElement.classList.remove('dialog-open');
+      els.aboutBtn.focus();
+    });
     els.checkBtn.addEventListener('click', handleCheckClick);
     els.compileBtn.addEventListener('click', runCompile);
 

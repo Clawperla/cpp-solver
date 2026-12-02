@@ -178,6 +178,19 @@
             </svg>
             <span id="copyText">Скопировать код</span>
           </button>
+          <button class="copy-button" id="downloadBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>
+            </svg>
+            <span>Скачать .cpp</span>
+          </button>
+          <button class="copy-button" id="printBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/>
+              <rect x="6" y="14" width="12" height="7" rx="1"/>
+            </svg>
+            <span>Печать / PDF</span>
+          </button>
         </div>
       </div>
 
@@ -258,6 +271,7 @@
             </svg>
           </span>
           <h2 id="explanationTitle">Как это работает</h2>
+          <button type="button" class="text-button explanation-copy" id="copyExplanationBtn">Копировать</button>
         </div>
         <div class="explanation" id="explanation"></div>
         <p class="disclaimer">
@@ -297,7 +311,7 @@
   <footer class="site-footer">
     <div class="shell footer-inner">
       <p>C++17</p>
-      <p><button type="button" class="footer-link" id="footerSettings">Настройки</button></p>
+      <p><button type="button" class="footer-link" id="footerSettings">Настройки</button> · <button type="button" class="footer-link" id="aboutBtn">О системе</button></p>
     </div>
   </footer>
 
@@ -320,6 +334,30 @@
       </div>
     </section>
   </div>
+
+  <dialog class="settings-dialog about-dialog" id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="settings-panel about-panel">
+      <div class="settings-head">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Версия и окружение</p>
+          <h2 id="aboutTitle">О системе</h2>
+        </div>
+        <button type="button" class="icon-button" id="closeAbout" aria-label="Закрыть окно о системе">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18"/>
+          </svg>
+        </button>
+      </div>
+      <p class="settings-intro">Сведения о локальном сервере, модели и ограничениях. Данные не отправляются наружу.</p>
+      <div class="about-list" id="aboutList"></div>
+      <div class="settings-actions">
+        <span class="field-hint">GPL-3.0-or-later</span>
+        <div class="settings-action-buttons">
+          <button type="button" class="secondary-button" id="closeAboutBtn">Закрыть</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
   <dialog class="settings-dialog history-dialog" id="historyDialog" aria-labelledby="historyTitle">
     <div class="settings-panel history-panel">
