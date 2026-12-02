@@ -13,18 +13,24 @@ if ! command -v ollama >/dev/null 2>&1; then
 fi
 
 if ! curl -fsS --max-time 2 http://127.0.0.1:11434/api/tags >/dev/null 2>&1; then
-  cat <<'EOT'
-Ollama не запущена. Запустите её в отдельном терминале:
-
-  ollama serve
-
-или как сервис:
-
-  sudo systemctl enable --now ollama
-
-После этого запустите ./setup-model.sh ещё раз.
-EOT
-  exit 1
+  echo "Ollama не запущена, запускаю её в фоне…"
+  mkdir -p .tools
+  if command -v nohup >/dev/null 2>&1; then
+    nohup ollama serve > .tools/ollama-setup.log 2>&1 &
+  else
+    ollama serve > .tools/ollama-setup.log 2>&1 &
+  fi
+  for _ in $(seq 1 40); do
+    if curl -fsS --max-time 1 http://127.0.0.1:11434/api/tags >/dev/null 2>&1; then
+      break
+    fi
+    sleep 0.5
+  done
+  if ! curl -fsS --max-time 2 http://127.0.0.1:11434/api/tags >/dev/null 2>&1; then
+    echo "Ollama не запустилась. Лог: .tools/ollama-setup.log"
+    echo "Запустите вручную: ollama serve"
+    exit 1
+  fi
 fi
 
 if ollama list 2>/dev/null | awk '{print $1}' | grep -Fxq "$MODEL_NAME"; then

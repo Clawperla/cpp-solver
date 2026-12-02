@@ -42,6 +42,8 @@ cpp-solver/
 ├── tunnel.sh                 Pinggy по умолчанию, Cloudflare как резерв
 ├── allow-lan.sh              открыть порт 8787 в UFW для локальной сети
 ├── setup-model.sh            GGUF с ModelScope + импорт в Ollama
+├── install.sh                автоматическая установка для Linux
+├── install.ps1 / install.cmd автоматическая установка для Windows
 ├── package.json              npm start / test, зависимостей нет
 ├── .env.example              шаблон серверных настроек
 │
