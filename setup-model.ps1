@@ -88,7 +88,7 @@ PARAMETER temperature 0.2
 PARAMETER stop "<|im_end|>"
 '@
 $content = $template.Replace("__MODEL__", $modelAbs)
-$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+$utf8NoBom = New-Object System.Text.UTF8Encoding -ArgumentList $false
 [System.IO.File]::WriteAllText($modelFile, $content, $utf8NoBom)
 
 try {
