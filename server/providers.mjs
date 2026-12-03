@@ -79,7 +79,10 @@ export function getProvider(id) {
 }
 
 export function getDefaultProviderId(settings) {
-  return getProvider(settings.defaultProvider)?.id || 'gemini';
+  const preferred = getProvider(settings.defaultProvider);
+  if (preferred && serverKeyFor(preferred)) return preferred.id;
+  const withKey = PROVIDERS.find((provider) => serverKeyFor(provider));
+  return preferred?.id || withKey?.id || 'gemini';
 }
 
 export function serverKeyFor(provider) {

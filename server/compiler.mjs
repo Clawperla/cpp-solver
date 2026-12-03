@@ -32,24 +32,58 @@ function probe(command, args) {
   }
 }
 
-const detected = (() => {
+const localDetected = (() => {
   const platform = process.platform;
   const compiler = probe('g++', ['--version']);
   const sandbox = probe('bwrap', ['--version']);
   const limiter = probe('prlimit', ['--version']);
-  const available = Boolean(compiler && sandbox);
   return {
-    available,
+    available: Boolean(compiler && sandbox),
     compiler,
     sandbox,
     platform,
     hasPrlimit: Boolean(limiter),
-    reason: available ? null : platform === 'win32' ? 'windows' : 'missing-tools',
   };
 })();
 
+function judge0Settings() {
+  const mode = String(process.env.COMPILER_MODE || 'auto').trim().toLowerCase();
+  const remoteAllowed = process.env.COMPILER_REMOTE !== '0' && mode !== 'off';
+  const useLocal = localDetected.available && mode !== 'remote';
+  const useRemote = !useLocal && remoteAllowed && mode !== 'local';
+  const languageId = Number.parseInt(process.env.JUDGE0_LANGUAGE_ID || '54', 10) || 54;
+  return {
+    mode: useLocal ? 'local' : useRemote ? 'remote' : 'none',
+    useLocal,
+    useRemote,
+    remoteAllowed,
+    languageId,
+    url: (process.env.JUDGE0_URL || 'https://ce.judge0.com').replace(/\/+$/, ''),
+    timeoutMs: Math.min(120000, Math.max(5000, Number.parseInt(process.env.JUDGE0_TIMEOUT_MS || '20000', 10) || 20000)),
+  };
+}
+
 export function compilerStatus() {
-  return { ...detected };
+  const remote = judge0Settings();
+  const available = remote.useLocal || remote.useRemote;
+  return {
+    available,
+    mode: remote.mode,
+    remote: remote.useRemote,
+    compiler: remote.useLocal
+      ? localDetected.compiler
+      : remote.useRemote
+        ? `GCC ${remote.languageId === 105 ? '14.1' : '9.2'} (Judge0)`
+        : null,
+    sandbox: remote.useLocal
+      ? localDetected.sandbox
+      : remote.useRemote
+        ? 'Judge0 (внешний)'
+        : null,
+    platform: localDetected.platform,
+    hasPrlimit: localDetected.hasPrlimit,
+    reason: available ? null : remote.remoteAllowed ? 'missing-tools' : 'disabled',
+  };
 }
 
 function bwrapArgs({ dir, writable, command }) {
@@ -86,7 +120,7 @@ function bwrapArgs({ dir, writable, command }) {
 }
 
 function withLimits(bwrap, { as, cpu, fsize }) {
-  if (!detected.hasPrlimit) return ['bwrap', ...bwrap];
+  if (!localDetected.hasPrlimit) return ['bwrap', ...bwrap];
   return [
     'prlimit',
     `--as=${as}`,
@@ -230,6 +264,146 @@ function compilerOutput(result) {
     .trim();
 }
 
+function truncateOutput(value) {
+  const text = String(value || '');
+  return text.length > OUTPUT_LIMIT
+    ? `${text.slice(0, OUTPUT_LIMIT)}\n… вывод обрезан`
+    : text;
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function compileRemote({ code, input = '', run = true, compileTimeoutMs = 15000, runTimeoutMs = 3000 }) {
+  const remote = judge0Settings();
+  if (!remote.useRemote) {
+    throw new HTTPError(
+      503,
+      'Внешняя проверка C++ отключена или недоступна.',
+      'COMPILER_UNAVAILABLE',
+    );
+  }
+
+  const startedAt = Date.now();
+  const common = {
+    source_code: code,
+    language_id: remote.languageId,
+    stdin: input,
+    cpu_time_limit: Math.max(1, Math.ceil(runTimeoutMs / 1000)),
+    wall_time_limit: Math.max(5, Math.ceil(compileTimeoutMs / 1000)),
+    memory_limit: 256000,
+  };
+
+  const request = async (url, options = {}) => {
+    try {
+      return await fetch(url, {
+        ...options,
+        signal: AbortSignal.timeout(remote.timeoutMs),
+        headers: { 'Content-Type': 'application/json' },
+      });
+    } catch (error) {
+      throw new HTTPError(
+        502,
+        `Judge0 недоступен: ${error?.message || error}`,
+        'COMPILER_REMOTE_UNAVAILABLE',
+      );
+    }
+  };
+
+  let create;
+  try {
+    create = await request(`${remote.url}/submissions?base64_encoded=false&wait=false`, {
+      method: 'POST',
+      body: JSON.stringify(common),
+    });
+  } catch (error) {
+    throw error;
+  }
+  if (create.status === 429) {
+    throw new HTTPError(429, 'Judge0 временно ограничил частоту запросов.', 'COMPILER_REMOTE_RATE_LIMIT');
+  }
+  if (!create.ok) {
+    throw new HTTPError(
+      502,
+      `Judge0 ответил HTTP ${create.status}.`,
+      'COMPILER_REMOTE_ERROR',
+    );
+  }
+
+  let job;
+  try {
+    job = await create.json();
+  } catch {
+    throw new HTTPError(502, 'Judge0 вернул некорректный ответ.', 'COMPILER_REMOTE_ERROR');
+  }
+  if (!job?.token) {
+    throw new HTTPError(502, 'Judge0 не вернул идентификатор проверки.', 'COMPILER_REMOTE_ERROR');
+  }
+
+  let result = null;
+  while (Date.now() - startedAt < remote.timeoutMs) {
+    await sleep(500);
+    const response = await request(`${remote.url}/submissions/${encodeURIComponent(job.token)}?base64_encoded=false`);
+    if (response.status === 429) {
+      throw new HTTPError(429, 'Judge0 временно ограничил частоту запросов.', 'COMPILER_REMOTE_RATE_LIMIT');
+    }
+    if (!response.ok) {
+      throw new HTTPError(502, `Judge0 ответил HTTP ${response.status}.`, 'COMPILER_REMOTE_ERROR');
+    }
+    result = await response.json().catch(() => null);
+    const statusId = Number(result?.status?.id);
+    if (Number.isFinite(statusId) && statusId > 2) break;
+  }
+
+  if (!result || Number(result?.status?.id) <= 2) {
+    throw new HTTPError(504, 'Judge0 не успел проверить код за отведённое время.', 'COMPILER_REMOTE_TIMEOUT');
+  }
+
+  const statusId = Number(result.status.id);
+  const statusText = String(result.status?.description || 'Judge0');
+  if (statusId === 13) {
+    throw new HTTPError(502, 'Внутренняя ошибка Judge0. Попробуйте ещё раз.', 'COMPILER_REMOTE_ERROR');
+  }
+
+  const compileOutput = truncateOutput(result.compile_output || '');
+  const message = truncateOutput(result.message || '');
+  if (statusId === 6 || statusId === 14) {
+    return {
+      compiled: false,
+      ran: false,
+      stage: 'compile',
+      compilerOutput: [compileOutput, message, statusText].filter(Boolean).join('\n') || 'Ошибка компиляции.',
+      exitCode: null,
+      durationMs: Date.now() - startedAt,
+      sandbox: 'Judge0 (внешний)',
+    };
+  }
+
+  const runMs = Number(result.time) > 0 ? Math.round(Number(result.time) * 1000) : Date.now() - startedAt;
+  const timedOut = statusId === 5;
+  return {
+    compiled: true,
+    compilerOutput: compileOutput,
+    compilerDurationMs: Math.max(0, Date.now() - startedAt - (run ? runMs : 0)),
+    sandbox: 'Judge0 (внешний)',
+    ran: run,
+    stage: run ? 'run' : 'compile',
+    run: run
+      ? {
+          stdout: truncateOutput(result.stdout || ''),
+          stderr: truncateOutput(result.stderr || ''),
+          exitCode: statusId === 3 ? 0 : 1,
+          signal: null,
+          timedOut,
+          truncated: false,
+          durationMs: runMs,
+          status: statusText,
+        }
+      : undefined,
+  };
+}
+
 /**
  * Компилирует код и (по желанию) запускает его в bubblewrap:
  * без сети, без доступа к домашней папке, с лимитами времени, памяти и вывода.
@@ -245,9 +419,12 @@ export async function compileAndRun({
   if (!status.available) {
     throw new HTTPError(
       503,
-      'Проверка кода недоступна. Установите g++ и bubblewrap, затем перезапустите сервер.',
+      'Проверка кода недоступна. Установите g++ и bubblewrap или включите внешний Judge0.',
       'COMPILER_UNAVAILABLE',
     );
+  }
+  if (status.mode === 'remote') {
+    return compileRemote({ code, input, run, compileTimeoutMs, runTimeoutMs });
   }
 
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'cpp-solve-'));

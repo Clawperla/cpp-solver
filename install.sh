@@ -332,6 +332,9 @@ fi
 if [ "$DO_MODEL" -eq 1 ] && ! has_model; then
   echo "Модель не установлена. Встроенный доступ будет недоступен."
 fi
+if [ "$DO_MODEL" -eq 0 ]; then
+  echo "Локальная модель не выбрана. Для облачного режима добавьте API-ключ в настройках или .env."
+fi
 
 if [ "$DO_START" -eq 0 ]; then
   echo "Запуск: ./start.sh"

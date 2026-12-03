@@ -59,7 +59,7 @@ function Show-Status {
     } else {
         Write-Host "  Модель:        $ModelName нет"
     }
-    Write-Host "  Проверка C++:  недоступна на Windows (нужен WSL2)"
+    Write-Host "  Проверка C++:  Judge0 (внешний, нужен интернет)"
     Write-Host
 }
 
@@ -215,6 +215,9 @@ if ($DoOllama -and -not (Test-Ollama)) {
 }
 if ($DoModel -and -not (Test-Model)) {
     Write-Host "Модель не установлена. Встроенный доступ будет недоступен." -ForegroundColor Yellow
+}
+if (-not $DoModel) {
+    Write-Host "Локальная модель не выбрана. Для облачного режима добавьте API-ключ в настройках или .env." -ForegroundColor Yellow
 }
 
 if ($DoStart) {

@@ -226,6 +226,8 @@
       closeAboutBtn: $('#closeAboutBtn'),
       checkBtn: $('#checkBtn'),
       checkBtnText: $('#checkBtnText'),
+      compileDescription: $('#compileDescription'),
+      compileLimits: $('#compileLimits'),
       compileSection: $('#compileSection'),
       compileBadge: $('#compileBadge'),
       testInput: $('#testInput'),
@@ -791,6 +793,16 @@
       }
       if (Number.isFinite(config.compile?.runTimeoutMs)) {
         els.runTimeoutLabel.textContent = String(Math.round(config.compile.runTimeoutMs / 1000));
+      }
+      if (config.compile?.remote) {
+        els.compileDescription.textContent =
+          'Проверка выполняется на внешнем сервере Judge0. Код покидает ноутбук — не отправляйте секретные данные.';
+        els.compileLimits.textContent = 'Judge0: внешний сервис, нужен интернет. Лимиты времени и памяти задаёт Judge0.';
+      } else {
+        els.compileDescription.textContent =
+          'Компиляция g++ и запуск в изолированной среде — без сети и доступа к домашней папке.';
+        els.compileLimits.innerHTML = `Лимиты: <span id="runTimeoutLabel">${Math.round((config.compile?.runTimeoutMs || 3000) / 1000)}</span> с и 512 МБ на запуск, выход в сеть запрещён.`;
+        els.runTimeoutLabel = document.querySelector('#runTimeoutLabel');
       }
 
       const providers = config.providers;

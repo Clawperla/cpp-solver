@@ -1,6 +1,6 @@
 {
   "name": "cpp-solve",
-  "version": "0.3.4",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Локальный решатель учебных задач по C++: Ollama без API-ключа, проверка кода, Windows и Linux",

@@ -359,8 +359,8 @@ async function handleCompile(req, res) {
     throw new HTTPError(
       503,
       compilerInfo.platform === 'win32'
-        ? 'Проверка кода на Windows недоступна: нужен Linux/WSL2 с g++ и bubblewrap. Решение задач при этом работает.'
-        : 'Проверка кода недоступна: нужны g++ и bubblewrap. Установите их и перезапустите сервер.',
+        ? 'Проверка кода недоступна: включите внешний Judge0 или запустите проект в WSL2 с g++ и bubblewrap.'
+        : 'Проверка кода недоступна: нужны g++ и bubblewrap либо включённый внешний Judge0.',
       'COMPILER_UNAVAILABLE',
     );
   }
@@ -458,6 +458,8 @@ async function handleApi(req, res, pathname) {
       requestTimeoutMs: settings.requestTimeoutMs,
       compile: {
         available: compilerInfo.available,
+        mode: compilerInfo.mode,
+        remote: compilerInfo.mode === 'remote',
         compiler: compilerInfo.compiler,
         sandbox: compilerInfo.sandbox,
         maxCodeChars: 50000,
@@ -663,10 +665,12 @@ function printBanner(actualPort) {
 
   lines.push('');
   const compileLine = compilerInfo.available
-    ? `${compilerInfo.compiler} + ${compilerInfo.sandbox}`
+    ? compilerInfo.mode === 'remote'
+      ? 'Judge0 (внешний) — нужен интернет'
+      : `${compilerInfo.compiler} + ${compilerInfo.sandbox}`
     : compilerInfo.platform === 'win32'
-      ? 'недоступна на Windows — используйте WSL2'
-      : 'недоступна — установите g++ и bubblewrap';
+      ? 'недоступна — включите Judge0 или используйте WSL2'
+      : 'недоступна — установите g++ и bubblewrap либо включите Judge0';
   lines.push(`  ${color('90', 'Проверка:  ')}${color(compilerInfo.available ? '36' : '33', compileLine)}`);
   lines.push(`  ${color('90', 'Ключ API:  ⚙ «Настройки» на сайте или файл .env')}`);
   const ollama = ollamaLifecycle();

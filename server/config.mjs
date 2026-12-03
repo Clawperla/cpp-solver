@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 export const PUBLIC_DIR = path.join(ROOT, 'public');
-export const APP_VERSION = '0.3.4';
+export const APP_VERSION = '0.4.0';
 
 /**
  * Минимальный загрузчик .env без внешних зависимостей.
