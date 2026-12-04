@@ -460,6 +460,7 @@ async function handleApi(req, res, pathname) {
         available: compilerInfo.available,
         mode: compilerInfo.mode,
         remote: compilerInfo.mode === 'remote',
+        native: Boolean(compilerInfo.native),
         compiler: compilerInfo.compiler,
         sandbox: compilerInfo.sandbox,
         maxCodeChars: 50000,
@@ -667,7 +668,9 @@ function printBanner(actualPort) {
   const compileLine = compilerInfo.available
     ? compilerInfo.mode === 'remote'
       ? 'Judge0 (внешний) — нужен интернет'
-      : `${compilerInfo.compiler} + ${compilerInfo.sandbox}`
+      : compilerInfo.native
+        ? 'Windows g++ — без сети, без bubblewrap'
+        : `${compilerInfo.compiler} + ${compilerInfo.sandbox}`
     : compilerInfo.platform === 'win32'
       ? 'недоступна — включите Judge0 или используйте WSL2'
       : 'недоступна — установите g++ и bubblewrap либо включите Judge0';

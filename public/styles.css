@@ -3842,3 +3842,184 @@ html.tour-open {
     overflow-wrap: anywhere;
   }
 }
+
+/* ---------- Mini IDE ---------- */
+
+.code-edit-button,
+.code-edit-reset {
+  flex: none;
+  min-height: 26px;
+  padding: 4px 9px;
+  border: 1px solid #2b3342;
+  border-radius: 6px;
+  background: transparent;
+  color: #8c96a8;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.02em;
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.code-edit-button {
+  margin-left: 10px;
+}
+
+.code-edit-reset {
+  margin-left: 5px;
+}
+
+.code-edit-button:hover,
+.code-edit-reset:hover {
+  border-color: var(--accent);
+  color: var(--code-text);
+}
+
+.code-edit-button.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.code-editor {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  height: min(62vh, 620px);
+  min-height: 300px;
+  background: var(--code-bg);
+}
+
+.code-editor[hidden] {
+  display: none !important;
+}
+
+.code-line-numbers {
+  margin: 0;
+  padding: 20px 10px 20px 14px;
+  overflow: hidden;
+  border-right: 1px solid var(--code-line);
+  background: var(--code-bg-soft);
+  color: #667085;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.72;
+  text-align: right;
+  user-select: none;
+  white-space: pre;
+}
+
+#codeEditor {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 20px 22px;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 420;
+  line-height: 1.72;
+  tab-size: 4;
+  white-space: pre;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #2b3342 transparent;
+}
+
+#codeEditor:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+#codeEditor::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+@media (max-width: 640px) {
+  .code-edit-button,
+  .code-edit-reset {
+    min-height: 24px;
+    padding: 3px 7px;
+    font-size: 9px;
+  }
+
+  .code-edit-button {
+    margin-left: 6px;
+  }
+
+  .code-editor {
+    height: min(56vh, 480px);
+    min-height: 240px;
+  }
+
+  .code-line-numbers {
+    padding: 16px 8px 16px 9px;
+    font-size: 12px;
+  }
+
+  #codeEditor {
+    padding: 16px 12px;
+    font-size: 12px;
+  }
+}
+
+[data-style="terminal"] .code-edit-button,
+[data-style="terminal"] .code-edit-reset,
+[data-style="contrast"] .code-edit-button,
+[data-style="contrast"] .code-edit-reset {
+  border-radius: 0;
+}
+
+/* ---------- First-run age ---------- */
+
+.age-dialog {
+  width: min(520px, calc(100vw - 32px));
+}
+
+.age-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.age-option {
+  min-height: 58px;
+  padding: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 550;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.age-option:hover,
+.age-option:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.age-dialog .settings-actions {
+  margin-top: 18px;
+}
+
+@media (max-width: 500px) {
+  .age-options {
+    grid-template-columns: 1fr;
+  }
+
+  .age-option {
+    min-height: 44px;
+  }
+}
+
+[data-style="terminal"] .age-option,
+[data-style="contrast"] .age-option {
+  border-radius: 0;
+}

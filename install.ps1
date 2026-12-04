@@ -31,6 +31,28 @@ function Test-Model {
     return [bool]($list | Select-String -SimpleMatch $ModelName)
 }
 
+function Get-LocalGpp {
+    $candidates = @(
+        (Join-Path $PSScriptRoot ".tools\w64devkit\bin\g++.exe"),
+        (Join-Path $PSScriptRoot ".tools\w64devkit\w64devkit\bin\g++.exe")
+    )
+    foreach ($candidate in $candidates) {
+        if (Test-Path $candidate) { return $candidate }
+    }
+    $command = Get-Command g++ -ErrorAction SilentlyContinue
+    if ($command) { return $command.Source }
+    $root = Join-Path $PSScriptRoot ".tools\w64devkit"
+    if (Test-Path $root) {
+        $found = Get-ChildItem -Path $root -Filter "g++.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($found) { return $found.FullName }
+    }
+    return $null
+}
+
+function Test-Compiler {
+    return [bool](Get-LocalGpp)
+}
+
 function Install-WithWinget {
     param([string]$Id, [string]$Name)
     if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
@@ -59,7 +81,11 @@ function Show-Status {
     } else {
         Write-Host "  Модель:        $ModelName нет"
     }
-    Write-Host "  Проверка C++:  Judge0 (внешний, нужен интернет)"
+    if (Test-Compiler) {
+        Write-Host "  Проверка C++:  локальный g++"
+    } else {
+        Write-Host "  Проверка C++:  Judge0 (внешний, нужен интернет)"
+    }
     Write-Host
 }
 
@@ -76,6 +102,52 @@ function Install-Node {
     }
     Write-Host "Node.js: $(& node -v)"
     return $true
+}
+
+function Install-Compiler {
+    if (Test-Compiler) {
+        Write-Host "Локальный g++ уже доступен: $(Get-LocalGpp)"
+        return $true
+    }
+
+    Write-Host "Устанавливаю портативный g++ (w64devkit, около 70 МБ)…"
+    try {
+        $tools = Join-Path $PSScriptRoot ".tools"
+        New-Item -ItemType Directory -Force -Path $tools | Out-Null
+        $release = Invoke-RestMethod -Uri "https://api.github.com/repos/skeeto/w64devkit/releases/latest" -Headers @{ "User-Agent" = "cpp-solver-installer" }
+        $asset = $release.assets | Where-Object { $_.name -match "^w64devkit-x64-.*\.7z\.exe$" } | Select-Object -First 1
+        if (-not $asset) { throw "Не найден файл w64devkit" }
+
+        $setup = Join-Path $tools "w64devkit-setup.exe"
+        $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
+        if ($curl) {
+            & $curl.Source -L --retry 3 -o $setup $asset.browser_download_url
+        } else {
+            Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $setup -UseBasicParsing
+        }
+        if (-not (Test-Path $setup)) { throw "Не удалось скачать w64devkit" }
+
+        $dest = Join-Path $tools "w64devkit"
+        if (Test-Path $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }
+        Start-Process -FilePath $setup -ArgumentList "-y", "-o$dest" -Wait
+        Remove-Item -LiteralPath $setup -Force -ErrorAction SilentlyContinue
+
+        if (-not (Test-Compiler)) {
+            $found = Get-ChildItem -Path $dest -Filter "g++.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($found) {
+                Write-Host "g++ найден: $($found.FullName)" -ForegroundColor Yellow
+                Write-Host "Перезапустите установщик или добавьте папку в COMPILER_GPP." -ForegroundColor Yellow
+                return $false
+            }
+            throw "g++.exe не найден после распаковки"
+        }
+        Write-Host "Локальный компилятор готов." -ForegroundColor Green
+        return $true
+    } catch {
+        Write-Host "Не удалось установить локальный g++: $($_.Exception.Message)" -ForegroundColor Yellow
+        Write-Host "Проверка C++ останется через Judge0 (нужен интернет)."
+        return $false
+    }
 }
 
 function Install-Ollama {
@@ -106,12 +178,14 @@ function Install-Model {
 $DoNode = $true
 $DoOllama = $true
 $DoModel = $true
+$DoCompiler = $true
 $DoStart = $true
 
 function Use-All {
     $script:DoNode = $true
     $script:DoOllama = $true
     $script:DoModel = $true
+    $script:DoCompiler = $true
     $script:DoStart = $true
 }
 
@@ -119,6 +193,7 @@ function Use-None {
     $script:DoNode = $false
     $script:DoOllama = $false
     $script:DoModel = $false
+    $script:DoCompiler = $false
     $script:DoStart = $false
 }
 
@@ -134,6 +209,8 @@ if ($Yes) {
                 "node" { $DoNode = $true }
                 "ollama" { $DoOllama = $true }
                 "model" { $DoModel = $true }
+                "compiler" { $DoCompiler = $true }
+                "gpp" { $DoCompiler = $true }
                 "start" { $DoStart = $true }
                 "" { }
                 default {
@@ -149,7 +226,8 @@ if ($Yes) {
     Write-Host "  1) Node.js 20+                  $(if (Test-Node) { '[уже есть]' } else { '[нужно]' })"
     Write-Host "  2) Ollama                       $(if (Test-Ollama) { '[уже есть]' } else { '[нужно]' })"
     Write-Host "  3) Модель $ModelName (2,1 ГБ)  $(if (Test-Model) { '[уже есть]' } else { '[нужно]' })"
-    Write-Host "  4) Запустить сервер после установки [да]"
+    Write-Host "  4) Локальный g++ для офлайн-проверки (w64devkit) $(if (Test-Compiler) { '[уже есть]' } else { '[нужно]' })"
+    Write-Host "  5) Запустить сервер после установки [да]"
     Write-Host "  q) Выйти"
     Write-Host
 
@@ -170,7 +248,8 @@ if ($Yes) {
                 "1" { $DoNode = $true }
                 "2" { $DoOllama = $true }
                 "3" { $DoModel = $true }
-                "4" { $DoStart = $true }
+                "4" { $DoCompiler = $true }
+                "5" { $DoStart = $true }
                 "" { }
                 default {
                     Write-Host "Нет такого пункта: $token"
@@ -196,6 +275,9 @@ Write-Host "──────────────────────�
 if ($DoNode) {
     Install-Node | Out-Null
 }
+if ($DoCompiler) {
+    Install-Compiler | Out-Null
+}
 if ($DoOllama) {
     Install-Ollama | Out-Null
 }
@@ -218,6 +300,9 @@ if ($DoModel -and -not (Test-Model)) {
 }
 if (-not $DoModel) {
     Write-Host "Локальная модель не выбрана. Для облачного режима добавьте API-ключ в настройках или .env." -ForegroundColor Yellow
+}
+if (-not (Test-Compiler)) {
+    Write-Host "Локальный g++ не установлен: проверка C++ будет идти через Judge0 и требует интернет." -ForegroundColor Yellow
 }
 
 if ($DoStart) {

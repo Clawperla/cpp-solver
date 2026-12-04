@@ -3,6 +3,7 @@
 
   const STORAGE_KEY = 'cpp.solve.settings.v1';
   const HISTORY_KEY = 'cpp.solve.history.v1';
+  const ONBOARDING_KEY = 'cpp.solve.onboarding.v1';
   const HISTORY_MAX = 30;
   const DEFAULT_MAX_INPUT = 20000;
   const nf = new Intl.NumberFormat('ru-RU');
@@ -70,6 +71,8 @@
     controller: null,
     abortReason: '',
     currentCode: '',
+    originalCode: '',
+    editingCode: false,
     currentProblem: '',
     currentExplanation: '',
     elapsedTimer: null,
@@ -85,6 +88,7 @@
     compileSeq: 0,
     tour: { active: false, index: 0, target: null, previousFocus: null, renderToken: 0 },
     history: [],
+    onboarding: { ageAsked: false, ageGroup: 'unknown', autoTourShown: false },
   };
 
   let els = null;
@@ -134,52 +138,72 @@
   const TOUR_STEPS = [
     {
       title: 'Как пользоваться',
-      text: 'Короткий тур по сайту: условие, примеры, объяснение, запуск решения, доступ и настройки. Можно пропустить и вернуться позже.',
+      text: 'Короткий тур по сайту: условие, примеры, объяснение, запуск решения, доступ, история и настройки. Можно пропустить и вернуться позже.',
+      youngText: 'Привет! Я покажу, куда нажимать, чтобы решить задачу. Если устанешь — нажми «Пропустить».',
+      adultText: 'Краткий обзор: ввод условия, уровни объяснения, запуск, доступ к модели, история, настройки и проверка кода.',
       target: null,
     },
     {
       title: 'Условие задачи',
       text: 'Вставьте условие целиком: формат ввода, формат вывода и ограничения. Чем точнее текст, тем лучше результат.',
+      youngText: 'Сюда вставь условие задачи. Если есть пример ввода и вывода — тоже вставь.',
+      adultText: 'Условие принимается целиком, включая формат ввода/вывода и ограничения.',
       target: '#problem',
     },
     {
       title: 'Примеры',
       text: 'Готовые примеры подставляют условие одним нажатием. Удобно, чтобы быстро проверить интерфейс.',
+      youngText: 'Эти кнопки подставляют готовые примеры. Попробуй одну.',
+      adultText: 'Примеры подставляют шаблонные условия для быстрой проверки.',
       target: '.examples',
     },
     {
       title: 'Объяснение',
       text: 'Выберите, насколько подробно объяснять решение: кратко, подробно или по строкам.',
+      youngText: 'Здесь выбирается, как подробно объяснять решение.',
+      adultText: 'Уровень детализации объяснения.',
       target: '.level-picker',
     },
     {
       title: 'Запуск решения',
       text: 'Нажмите «Решить задачу». Первый ответ может занять 20–40 секунд: локальная модель загружается в память.',
+      youngText: 'Нажми «Решить задачу». Первый ответ может идти 20–40 секунд.',
+      adultText: 'Локальная модель загружается при первом запросе; в облачном режиме время зависит от провайдера.',
       target: '#solveBtn',
     },
     {
       title: 'Встроенный доступ',
       text: 'Ключ не нужен, если доступна локальная модель. Если она не запущена, откройте настройки и добавьте свой API-ключ.',
+      youngText: 'Если написано «Встроенный доступ», ключ не нужен.',
+      adultText: 'Встроенный доступ не требует ключа; иначе выберите провайдера в настройках.',
       target: '#keyStatus',
     },
     {
       title: 'История',
       text: 'Здесь сохраняются последние решения. Нажмите на запись, чтобы вернуть задачу и код. История остаётся только в этом браузере.',
+      youngText: 'История сохраняет решённые задачи. Можно вернуться к ним.',
+      adultText: 'История локальна: последние 30 решений.',
       target: '#historyBtn',
     },
     {
       title: 'Настройки',
       text: 'Здесь выбираются провайдер, ключ, стиль сайта и тема. Для встроенной модели ключ не требуется.',
+      youngText: 'В настройках можно поменять оформление и добавить ключ, если попросит взрослый.',
+      adultText: 'Провайдер, ключ, стиль и тема.',
       target: '#openSettings',
     },
     {
       title: 'Результат',
       text: 'После ответа появятся код, объяснение, копирование и проверка C++. Кнопка «Проверить» компилирует решение на сервере.',
+      youngText: 'После ответа код можно скопировать, скачать или проверить. Его также можно редактировать.',
+      adultText: 'Код можно редактировать, копировать, скачать, распечатать и проверить.',
       target: () => (!els || els.resultSection.hidden || els.checkBtn.offsetParent === null ? null : els.checkBtn),
     },
     {
       title: 'Готово',
       text: 'Тур закончен. Его можно открыть снова кнопкой «Туториал» в шапке сайта.',
+      youngText: 'Готово! Если захочешь повторить — нажми «Туториал» в шапке.',
+      adultText: 'Повторный запуск — кнопка «Туториал» в шапке.',
       target: null,
     },
   ];
@@ -247,6 +271,12 @@
       explanationTitle: $('#explanationTitle'),
       explanationLevelButtons: document.querySelectorAll('[data-explanation-level]'),
       solutionCode: $('#solutionCode'),
+      solutionPre: $('#solutionPre'),
+      codeEditorWrap: $('#codeEditorWrap'),
+      codeEditor: $('#codeEditor'),
+      codeLineNumbers: $('#codeLineNumbers'),
+      editCodeBtn: $('#editCodeBtn'),
+      resetCodeBtn: $('#resetCodeBtn'),
       explanation: $('#explanation'),
       dialog: $('#settingsDialog'),
       settingsForm: $('#settingsForm'),
@@ -268,6 +298,8 @@
       saveSettings: $('#saveSettings'),
       footerSettings: $('#footerSettings'),
       toast: $('#toast'),
+      ageDialog: $('#ageDialog'),
+      ageSkip: $('#ageSkip'),
       historyBtn: $('#historyBtn'),
       historyDialog: $('#historyDialog'),
       historyList: $('#historyList'),
@@ -361,6 +393,73 @@
         .slice(0, HISTORY_MAX);
     } catch {
       state.history = [];
+    }
+  }
+
+  function loadOnboarding() {
+    try {
+      const raw = localStorage.getItem(ONBOARDING_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return;
+      if (data.ageAsked === true) state.onboarding.ageAsked = true;
+      if (data.autoTourShown === true) state.onboarding.autoTourShown = true;
+      if (['child', 'teen', 'adult', 'unknown'].includes(data.ageGroup)) {
+        state.onboarding.ageGroup = data.ageGroup;
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  function persistOnboarding() {
+    try {
+      localStorage.setItem(ONBOARDING_KEY, JSON.stringify(state.onboarding));
+    } catch {
+      // ignore
+    }
+  }
+
+  function closeAgeDialog() {
+    if (typeof els.ageDialog.close === 'function' && els.ageDialog.open) els.ageDialog.close();
+    else els.ageDialog.removeAttribute('open');
+    document.documentElement.classList.remove('dialog-open');
+  }
+
+  function showAgePrompt() {
+    if (!state.config || state.onboarding.ageAsked || els.ageDialog.open) return;
+    if (typeof els.ageDialog.showModal === 'function') els.ageDialog.showModal();
+    else els.ageDialog.setAttribute('open', '');
+    document.documentElement.classList.add('dialog-open');
+    setTimeout(() => document.querySelector('[data-age-group="teen"]')?.focus(), 50);
+  }
+
+  function completeAge(ageGroup) {
+    state.onboarding.ageAsked = true;
+    state.onboarding.ageGroup = ['child', 'teen', 'adult'].includes(ageGroup) ? ageGroup : 'unknown';
+    state.onboarding.autoTourShown = true;
+    persistOnboarding();
+    closeAgeDialog();
+    setTimeout(() => openTour(), 220);
+  }
+
+  function tourStepText(step) {
+    const group = state.onboarding.ageGroup;
+    if (group === 'child' && step.youngText) return step.youngText;
+    if (group === 'adult' && step.adultText) return step.adultText;
+    return step.text;
+  }
+
+  function maybeShowOnboarding() {
+    if (!state.config) return;
+    if (!state.onboarding.ageAsked) {
+      setTimeout(showAgePrompt, 300);
+      return;
+    }
+    if (!state.onboarding.autoTourShown) {
+      state.onboarding.autoTourShown = true;
+      persistOnboarding();
+      setTimeout(openTour, 300);
     }
   }
 
@@ -794,7 +893,11 @@
       if (Number.isFinite(config.compile?.runTimeoutMs)) {
         els.runTimeoutLabel.textContent = String(Math.round(config.compile.runTimeoutMs / 1000));
       }
-      if (config.compile?.remote) {
+      if (config.compile?.native) {
+        els.compileDescription.textContent =
+          'Локальный g++ на Windows. Проверка работает без интернета, но без bubblewrap: изоляция ограничена.';
+        els.compileLimits.textContent = 'Лимиты: время компиляции и запуска, размер вывода. Не запускайте недоверенный код.';
+      } else if (config.compile?.remote) {
         els.compileDescription.textContent =
           'Проверка выполняется на внешнем сервере Judge0. Код покидает ноутбук — не отправляйте секретные данные.';
         els.compileLimits.textContent = 'Judge0: внешний сервис, нужен интернет. Лимиты времени и памяти задаёт Judge0.';
@@ -1306,6 +1409,93 @@
     }
   }
 
+  function highlightSolutionCode(code) {
+    if (window.hljs) {
+      try {
+        els.solutionCode.innerHTML = window.hljs.highlight(code, {
+          language: 'cpp',
+          ignoreIllegals: true,
+        }).value;
+      } catch {
+        els.solutionCode.textContent = code;
+      }
+    } else {
+      els.solutionCode.textContent = code;
+    }
+  }
+
+  function updateCodeLineNumbers() {
+    const count = Math.max(1, els.codeEditor.value.split('\n').length);
+    els.codeLineNumbers.textContent = Array.from({ length: count }, (_, index) => String(index + 1)).join('\n');
+    els.codeLineNumbers.scrollTop = els.codeEditor.scrollTop;
+  }
+
+  function resetCodeEditor(code) {
+    state.editingCode = false;
+    state.originalCode = code;
+    state.currentCode = code;
+    els.codeEditor.value = code;
+    els.codeEditorWrap.hidden = true;
+    els.solutionPre.hidden = false;
+    els.editCodeBtn.textContent = 'Редактировать';
+    els.editCodeBtn.classList.remove('is-active');
+    els.editCodeBtn.setAttribute('aria-pressed', 'false');
+    els.resetCodeBtn.hidden = true;
+    updateCodeLineNumbers();
+  }
+
+  function startCodeEdit() {
+    if (!state.currentCode || state.editingCode) return;
+    state.editingCode = true;
+    els.codeEditor.value = state.currentCode;
+    els.solutionPre.hidden = true;
+    els.codeEditorWrap.hidden = false;
+    els.editCodeBtn.textContent = 'Готово';
+    els.editCodeBtn.classList.add('is-active');
+    els.editCodeBtn.setAttribute('aria-pressed', 'true');
+    els.resetCodeBtn.hidden = false;
+    updateCodeLineNumbers();
+    els.codeEditor.focus();
+  }
+
+  function finishCodeEdit() {
+    if (!state.editingCode) return;
+    state.editingCode = false;
+    state.currentCode = els.codeEditor.value;
+    highlightSolutionCode(state.currentCode);
+    els.codeEditorWrap.hidden = true;
+    els.solutionPre.hidden = false;
+    els.editCodeBtn.textContent = 'Редактировать';
+    els.editCodeBtn.classList.remove('is-active');
+    els.editCodeBtn.setAttribute('aria-pressed', 'false');
+    els.resetCodeBtn.hidden = true;
+  }
+
+  function resetCodeEdit() {
+    if (!state.originalCode) return;
+    state.currentCode = state.originalCode;
+    els.codeEditor.value = state.originalCode;
+    updateCodeLineNumbers();
+    highlightSolutionCode(state.originalCode);
+    showToast('Изменения сброшены');
+  }
+
+  function onCodeEditorInput() {
+    state.currentCode = els.codeEditor.value;
+    updateCodeLineNumbers();
+  }
+
+  function onCodeEditorKeydown(event) {
+    if (event.key !== 'Tab') return;
+    event.preventDefault();
+    const editor = els.codeEditor;
+    const start = editor.selectionStart;
+    const end = editor.selectionEnd;
+    editor.value = `${editor.value.slice(0, start)}    ${editor.value.slice(end)}`;
+    editor.selectionStart = editor.selectionEnd = start + 4;
+    onCodeEditorInput();
+  }
+
   function renderResult(data) {
     state.currentCode = data.code;
     state.currentExplanation = data.explanation || '';
@@ -1328,19 +1518,8 @@
     resetCompilePanel();
     els.checkBtn.hidden = false;
 
-    if (window.hljs) {
-      try {
-        els.solutionCode.innerHTML = window.hljs.highlight(data.code, {
-          language: 'cpp',
-          ignoreIllegals: true,
-        }).value;
-      } catch {
-        els.solutionCode.textContent = data.code;
-      }
-    } else {
-      els.solutionCode.textContent = data.code;
-    }
-
+    highlightSolutionCode(data.code);
+    resetCodeEditor(data.code);
     els.explanation.innerHTML = renderExplanation(data.explanation);
     setServerStatus('ok');
     els.resultSection.scrollIntoView({
@@ -1461,6 +1640,8 @@
     hideError();
     els.resultSection.hidden = true;
     state.currentCode = '';
+    state.originalCode = '';
+    state.editingCode = false;
     state.currentProblem = problem;
     state.currentExplanation = '';
     resetCompilePanel();
@@ -1788,7 +1969,7 @@
     state.tour.target = target && target.offsetParent !== null ? target : null;
 
     els.tourTitle.textContent = step.title;
-    els.tourText.textContent = step.text;
+    els.tourText.textContent = tourStepText(step);
     els.tourStepLabel.textContent = `${state.tour.index + 1} / ${TOUR_STEPS.length}`;
     els.tourProgressFill.style.width = `${((state.tour.index + 1) / TOUR_STEPS.length) * 100}%`;
     els.tourPrev.disabled = state.tour.index === 0;
@@ -1898,6 +2079,17 @@
   }
 
   function bindEvents() {
+    document.querySelectorAll('[data-age-group]').forEach((button) => {
+      button.addEventListener('click', () => completeAge(button.dataset.ageGroup));
+    });
+    els.ageSkip.addEventListener('click', () => completeAge('unknown'));
+    els.ageDialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      completeAge('unknown');
+    });
+    els.ageDialog.addEventListener('close', () => {
+      document.documentElement.classList.remove('dialog-open');
+    });
     els.historyBtn.addEventListener('click', openHistory);
     els.closeHistory.addEventListener('click', closeHistory);
     els.closeHistoryBtn.addEventListener('click', closeHistory);
@@ -1967,6 +2159,13 @@
     els.demoNoteSettings.addEventListener('click', openSettings);
     els.cancelBtn.addEventListener('click', cancelSolve);
     els.copyBtn.addEventListener('click', copySolution);
+    els.editCodeBtn.addEventListener('click', () => (state.editingCode ? finishCodeEdit() : startCodeEdit()));
+    els.resetCodeBtn.addEventListener('click', resetCodeEdit);
+    els.codeEditor.addEventListener('input', onCodeEditorInput);
+    els.codeEditor.addEventListener('keydown', onCodeEditorKeydown);
+    els.codeEditor.addEventListener('scroll', () => {
+      els.codeLineNumbers.scrollTop = els.codeEditor.scrollTop;
+    });
     els.copyExplanationBtn.addEventListener('click', copyExplanation);
     els.downloadBtn.addEventListener('click', downloadSolution);
     els.printBtn.addEventListener('click', printReport);
@@ -2059,6 +2258,7 @@
     cacheElements();
     loadStoredSettings();
     loadHistory();
+    loadOnboarding();
     applyStyle();
     const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
     themeMedia.addEventListener?.('change', () => {
@@ -2068,6 +2268,7 @@
     updateExplanationButtons();
     updateCharCount();
     await loadConfig();
+    maybeShowOnboarding();
   }
 
   document.addEventListener('DOMContentLoaded', init);

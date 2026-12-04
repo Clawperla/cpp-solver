@@ -1,5 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs/promises';
+import fsSync from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -32,15 +33,59 @@ function probe(command, args) {
   }
 }
 
+function findCompiler() {
+  const candidates = [
+    process.env.COMPILER_GPP?.trim(),
+    process.platform === 'win32'
+      ? path.resolve(process.cwd(), '.tools', 'w64devkit', 'bin', 'g++.exe')
+      : null,
+    process.platform === 'win32'
+      ? path.resolve(process.cwd(), '.tools', 'w64devkit', 'w64devkit', 'bin', 'g++.exe')
+      : null,
+    'g++',
+  ].filter(Boolean);
+  for (const candidate of candidates) {
+    if (candidate !== 'g++' && !fsSync.existsSync(candidate)) continue;
+    const version = probe(candidate, ['--version']);
+    if (version) return { path: candidate, version };
+  }
+  if (process.platform === 'win32') {
+    const root = path.resolve(process.cwd(), '.tools', 'w64devkit');
+    const stack = [root];
+    while (stack.length) {
+      const current = stack.pop();
+      let entries;
+      try {
+        entries = fsSync.readdirSync(current, { withFileTypes: true });
+      } catch {
+        continue;
+      }
+      for (const entry of entries) {
+        const full = path.join(current, entry.name);
+        if (entry.isDirectory()) {
+          stack.push(full);
+        } else if (/^g\+\+\.exe$/i.test(entry.name)) {
+          const version = probe(full, ['--version']);
+          if (version) return { path: full, version };
+        }
+      }
+    }
+  }
+  return null;
+}
+
 const localDetected = (() => {
   const platform = process.platform;
-  const compiler = probe('g++', ['--version']);
+  const compiler = findCompiler();
   const sandbox = probe('bwrap', ['--version']);
   const limiter = probe('prlimit', ['--version']);
+  const nativeWindows = platform === 'win32' && Boolean(compiler);
   return {
-    available: Boolean(compiler && sandbox),
-    compiler,
+    available: nativeWindows || Boolean(compiler && sandbox),
+    compiler: compiler?.path || null,
+    compilerVersion: compiler?.version || null,
     sandbox,
+    nativeWindows,
     platform,
     hasPrlimit: Boolean(limiter),
   };
@@ -66,17 +111,22 @@ function judge0Settings() {
 export function compilerStatus() {
   const remote = judge0Settings();
   const available = remote.useLocal || remote.useRemote;
+  const native = remote.useLocal && localDetected.nativeWindows;
   return {
     available,
     mode: remote.mode,
     remote: remote.useRemote,
+    native,
+    gpp: native ? localDetected.compiler : null,
     compiler: remote.useLocal
-      ? localDetected.compiler
+      ? localDetected.compilerVersion
       : remote.useRemote
         ? `GCC ${remote.languageId === 105 ? '14.1' : '9.2'} (Judge0)`
         : null,
     sandbox: remote.useLocal
-      ? localDetected.sandbox
+      ? native
+        ? 'Windows native (без bubblewrap)'
+        : localDetected.sandbox
       : remote.useRemote
         ? 'Judge0 (внешний)'
         : null,
@@ -132,7 +182,7 @@ function withLimits(bwrap, { as, cpu, fsize }) {
   ];
 }
 
-function runProcess(argv, { input = '', timeoutMs, outputLimit = OUTPUT_LIMIT }) {
+function runProcess(argv, { input = '', timeoutMs, outputLimit = OUTPUT_LIMIT, cwd } = {}) {
   return new Promise((resolve) => {
     let child;
     try {
@@ -140,6 +190,7 @@ function runProcess(argv, { input = '', timeoutMs, outputLimit = OUTPUT_LIMIT })
         detached: true,
         stdio: ['pipe', 'pipe', 'pipe'],
         env: process.env,
+        cwd: cwd || undefined,
       });
     } catch (error) {
       resolve({
@@ -172,7 +223,14 @@ function runProcess(argv, { input = '', timeoutMs, outputLimit = OUTPUT_LIMIT })
     function kill() {
       if (!child.pid) return;
       try {
-        process.kill(-child.pid, 'SIGKILL');
+        if (process.platform === 'win32') {
+          spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], {
+            stdio: 'ignore',
+            windowsHide: true,
+          });
+        } else {
+          process.kill(-child.pid, 'SIGKILL');
+        }
       } catch {
         try {
           child.kill('SIGKILL');
@@ -404,6 +462,93 @@ async function compileRemote({ code, input = '', run = true, compileTimeoutMs = 
   };
 }
 
+async function compileWindows({ code, input = '', run = true, compileTimeoutMs = 15000, runTimeoutMs = 3000 }) {
+  const status = compilerStatus();
+  if (!status.native || !status.gpp) {
+    throw new HTTPError(503, 'Локальный Windows-компилятор не найден.', 'COMPILER_UNAVAILABLE');
+  }
+
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'cpp-solve-win-'));
+  try {
+    await fs.writeFile(path.join(dir, 'main.cpp'), code, { encoding: 'utf8', mode: 0o600 });
+    const compile = await runProcess(
+      [
+        status.gpp,
+        '-std=c++17',
+        '-O2',
+        '-pipe',
+        '-Wall',
+        '-Wextra',
+        '-fdiagnostics-color=never',
+        '-o',
+        'program.exe',
+        'main.cpp',
+      ],
+      { timeoutMs: compileTimeoutMs, cwd: dir },
+    );
+    const diagnostics = compilerOutput(compile);
+
+    if (compile.timedOut) {
+      return {
+        compiled: false,
+        ran: false,
+        stage: 'compile',
+        compilerOutput: diagnostics || 'Компиляция не уложилась в лимит времени.',
+        timedOut: true,
+        durationMs: compile.durationMs,
+        sandbox: status.sandbox,
+      };
+    }
+    if (compile.spawnError) {
+      throw new HTTPError(503, `Не удалось запустить g++: ${compile.spawnError}`, 'COMPILER_START_FAILED');
+    }
+    if (compile.exitCode !== 0) {
+      return {
+        compiled: false,
+        ran: false,
+        stage: 'compile',
+        compilerOutput: diagnostics || 'Компилятор завершился с ошибкой.',
+        exitCode: compile.exitCode,
+        durationMs: compile.durationMs,
+        sandbox: status.sandbox,
+      };
+    }
+
+    const base = {
+      compiled: true,
+      compilerOutput: diagnostics,
+      compilerDurationMs: compile.durationMs,
+      sandbox: status.sandbox,
+    };
+    if (!run) return { ...base, ran: false, stage: 'compile' };
+
+    const execution = await runProcess([path.join(dir, 'program.exe')], {
+      input,
+      timeoutMs: runTimeoutMs,
+      cwd: dir,
+    });
+    if (execution.spawnError) {
+      throw new HTTPError(503, `Не удалось запустить программу: ${execution.spawnError}`, 'RUN_START_FAILED');
+    }
+    return {
+      ...base,
+      ran: true,
+      stage: 'run',
+      run: {
+        stdout: execution.stdout,
+        stderr: execution.stderr,
+        exitCode: execution.exitCode,
+        signal: execution.signal,
+        timedOut: execution.timedOut,
+        truncated: execution.truncated,
+        durationMs: execution.durationMs,
+      },
+    };
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
 /**
  * Компилирует код и (по желанию) запускает его в bubblewrap:
  * без сети, без доступа к домашней папке, с лимитами времени, памяти и вывода.
@@ -426,6 +571,9 @@ export async function compileAndRun({
   if (status.mode === 'remote') {
     return compileRemote({ code, input, run, compileTimeoutMs, runTimeoutMs });
   }
+  if (status.native) {
+    return compileWindows({ code, input, run, compileTimeoutMs, runTimeoutMs });
+  }
 
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'cpp-solve-'));
   try {
@@ -437,7 +585,7 @@ export async function compileAndRun({
         bwrapArgs({ dir, writable: true, command: compileCommand() }),
         { as: 2 * 1024 ** 3, cpu: 15, fsize: 64 * 1024 ** 2 },
       ),
-      { timeoutMs: compileTimeoutMs },
+      { timeoutMs: compileTimeoutMs, cwd: dir },
     );
 
     const diagnostics = compilerOutput(compile);

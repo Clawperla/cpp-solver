@@ -205,8 +205,14 @@
           <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
           <span class="code-filename">solution.cpp</span>
           <span class="code-lang">C++17</span>
+          <button type="button" class="code-edit-button" id="editCodeBtn">Редактировать</button>
+          <button type="button" class="code-edit-reset" id="resetCodeBtn" hidden>Сбросить</button>
         </figcaption>
-        <pre class="code-scroll" tabindex="0" aria-label="Код решения на C++"><code id="solutionCode" class="hljs language-cpp"></code></pre>
+        <pre class="code-scroll" id="solutionPre" tabindex="0" aria-label="Код решения на C++"><code id="solutionCode" class="hljs language-cpp"></code></pre>
+        <div class="code-editor" id="codeEditorWrap" hidden>
+          <pre class="code-line-numbers" id="codeLineNumbers" aria-hidden="true">1</pre>
+          <textarea id="codeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Редактор кода"></textarea>
+        </div>
       </figure>
 
       <section class="card compile-card" id="compileSection" hidden aria-labelledby="compileTitle">
@@ -355,6 +361,27 @@
         <div class="settings-action-buttons">
           <button type="button" class="secondary-button" id="closeAboutBtn">Закрыть</button>
         </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="settings-dialog age-dialog" id="ageDialog" aria-labelledby="ageTitle" aria-describedby="ageText">
+    <div class="settings-panel age-panel">
+      <div class="settings-head">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Первый запуск</p>
+          <h2 id="ageTitle">Сколько тебе лет?</h2>
+        </div>
+      </div>
+      <p class="settings-intro" id="ageText">Это нужно только для того, чтобы подобрать понятность подсказок. Возраст хранится в этом браузере и никуда не отправляется.</p>
+      <div class="age-options" role="group" aria-label="Возраст">
+        <button type="button" class="age-option" data-age-group="child">Младше 12</button>
+        <button type="button" class="age-option" data-age-group="teen">12–17</button>
+        <button type="button" class="age-option" data-age-group="adult">18+</button>
+      </div>
+      <div class="settings-actions">
+        <button type="button" class="danger-link" id="ageSkip">Пропустить</button>
+        <span class="field-hint">Спросим только один раз</span>
       </div>
     </div>
   </dialog>
