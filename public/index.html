@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>C++ Task DB — база задач без нейросети</title>
+  <meta name="description" content="Локальная база учебных задач по C++: поиск похожих условий и готовые решения без нейросети.">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="C++ Task DB, на главную">
+      <span class="brand-mark" aria-hidden="true">#</span>
+      <span>
+        <strong>C++ Task DB</strong>
+        <small>база задач · без нейросети</small>
+      </span>
+    </a>
+    <nav class="header-nav" aria-label="Разделы">
+      <a href="#search">Поиск</a>
+      <a href="#catalog">Каталог</a>
+      <span class="db-badge"><span class="dot" aria-hidden="true"></span><span id="taskCount">0</span> задач</span>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <section class="hero" id="search">
+      <p class="eyebrow"><span></span>Локальный поиск по корпусу</p>
+      <h1>Опишите задачу —<br>найдём похожую.</h1>
+      <p class="hero-text">Никакой генерации и нейросетей. Приложение нормализует текст, сравнивает его с базой по TF-IDF и показывает сохранённое решение подходящей задачи.</p>
+
+      <form class="search-box" id="searchForm" autocomplete="off">
+        <label for="query">Условие задачи</label>
+        <textarea id="query" rows="5" placeholder="Например: даны два целых числа, найдите их сумму" spellcheck="false" maxlength="8000"></textarea>
+        <div class="search-actions">
+          <p class="search-note">Чем ближе формулировка к базе, тем выше похожесть.</p>
+          <button class="primary-button" id="searchBtn" type="submit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/>
+            </svg>
+            <span>Найти похожие</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="examples" aria-label="Примеры запросов">
+        <span>Попробовать:</span>
+        <button type="button" data-example="Даны два целых числа. Найдите их сумму.">сумма двух чисел</button>
+        <button type="button" data-example="Найдите максимум из трёх чисел.">максимум из трёх</button>
+        <button type="button" data-example="Проверьте, является ли строка палиндромом.">палиндром</button>
+        <button type="button" data-example="Найдите НОД и НОК двух чисел.">НОД и НОК</button>
+      </div>
+
+      <p class="mode-note" role="note">
+        <strong>Как это работает:</strong> решение не придумывается. Если в базе нет достаточно похожей задачи, приложение честно скажет об этом.
+      </p>
+    </section>
+
+    <section class="panel results-panel" id="resultsSection" hidden aria-labelledby="resultsTitle">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow"><span></span>Результаты поиска</p>
+          <h2 id="resultsTitle">Похожие задачи</h2>
+        </div>
+        <button class="ghost-button" id="clearSearch" type="button">Сбросить</button>
+      </div>
+      <p class="results-query" id="resultsQuery"></p>
+      <div class="result-list" id="resultsList"></div>
+      <p class="empty-state" id="resultsEmpty" hidden>Похожих задач не найдено. Попробуйте переформулировать условие или посмотрите каталог.</p>
+    </section>
+
+    <section class="panel task-panel" id="taskSection" hidden aria-labelledby="taskTitle">
+      <div class="section-head task-head">
+        <button class="ghost-button" id="backToResults" type="button">← Назад</button>
+        <span class="source-badge">решение из базы</span>
+      </div>
+      <div id="taskContent"></div>
+    </section>
+
+    <section class="catalog" id="catalog" aria-labelledby="catalogTitle">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow"><span></span>Каталог</p>
+          <h2 id="catalogTitle">Все задачи</h2>
+        </div>
+        <p class="catalog-hint">Поиск идёт по названию, условию, тегам и примерам.</p>
+      </div>
+      <div class="tag-filters" id="tagFilters" role="group" aria-label="Фильтр по темам"></div>
+      <div class="catalog-grid" id="catalogList"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>C++ Task DB · локальная база · GPL-3.0-or-later</p>
+    <p>Без Ollama, без API и без обучения модели.</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

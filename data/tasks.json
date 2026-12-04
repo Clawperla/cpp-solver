@@ -1,0 +1,628 @@
+{
+  "version": 1,
+  "tasks": [
+    {
+      "id": "sum-two",
+      "title": "Сумма двух чисел",
+      "statement": "Даны два целых числа a и b. Найдите их сумму.",
+      "input": "Две строки или два числа через пробел: a и b. Числа могут быть отрицательными.",
+      "output": "Одно целое число — сумма a + b.",
+      "examples": [
+        {
+          "input": "2 3",
+          "output": "5"
+        },
+        {
+          "input": "-10 4",
+          "output": "-6"
+        }
+      ],
+      "tags": [
+        "арифметика",
+        "числа",
+        "ввод-вывод"
+      ],
+      "difficulty": "easy",
+      "solution": "#include <iostream>\n\nint main() {\n    long long a, b;\n    if (std::cin >> a >> b) {\n        std::cout << a + b << '\\n';\n    }\n    return 0;\n}\n",
+      "explanation": "Считываем два числа как long long, чтобы не потерять большие значения, и выводим сумму.",
+      "tests": [
+        {
+          "input": "2 3",
+          "expected": "5"
+        },
+        {
+          "input": "-10 4",
+          "expected": "-6"
+        },
+        {
+          "input": "0 0",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "max-three",
+      "title": "Максимум из трёх чисел",
+      "statement": "Даны три целых числа. Найдите наибольшее из них.",
+      "input": "Три целых числа в одной строке.",
+      "output": "Одно целое число — максимум.",
+      "examples": [
+        {
+          "input": "1 7 3",
+          "output": "7"
+        },
+        {
+          "input": "-5 -2 -9",
+          "output": "-2"
+        }
+      ],
+      "tags": [
+        "арифметика",
+        "сравнение",
+        "числа"
+      ],
+      "difficulty": "easy",
+      "solution": "#include <iostream>\n#include <algorithm>\n\nint main() {\n    long long a, b, c;\n    if (std::cin >> a >> b >> c) {\n        std::cout << std::max({a, b, c}) << '\\n';\n    }\n    return 0;\n}\n",
+      "explanation": "std::max с initializer_list сравнивает три значения и возвращает наибольшее.",
+      "tests": [
+        {
+          "input": "1 7 3",
+          "expected": "7"
+        },
+        {
+          "input": "-5 -2 -9",
+          "expected": "-2"
+        }
+      ]
+    },
+    {
+      "id": "even-odd",
+      "title": "Чётное или нечётное",
+      "statement": "Дано целое число. Определите, является ли оно чётным. Выведите even для чётного и odd для нечётного.",
+      "input": "Одно целое число.",
+      "output": "Строка even или odd.",
+      "examples": [
+        {
+          "input": "10",
+          "output": "even"
+        },
+        {
+          "input": "7",
+          "output": "odd"
+        }
+      ],
+      "tags": [
+        "условия",
+        "остаток",
+        "числа"
+      ],
+      "difficulty": "easy",
+      "solution": "#include <iostream>\n\nint main() {\n    long long n;\n    if (std::cin >> n) {\n        std::cout << (n % 2 == 0 ? \"even\" : \"odd\") << '\\n';\n    }\n    return 0;\n}\n",
+      "explanation": "Остаток от деления на 2 равен нулю только у чётных чисел.",
+      "tests": [
+        {
+          "input": "10",
+          "expected": "even"
+        },
+        {
+          "input": "7",
+          "expected": "odd"
+        },
+        {
+          "input": "-4",
+          "expected": "even"
+        }
+      ]
+    },
+    {
+      "id": "sum-one-n",
+      "title": "Сумма чисел от 1 до N",
+      "statement": "Дано натуральное число N. Найдите сумму всех целых чисел от 1 до N включительно.",
+      "input": "Одно натуральное число N.",
+      "output": "Одно целое число — сумма.",
+      "examples": [
+        {
+          "input": "5",
+          "output": "15"
+        },
+        {
+          "input": "100",
+          "output": "5050"
+        }
+      ],
+      "tags": [
+        "циклы",
+        "арифметика",
+        "сумма"
+      ],
+      "difficulty": "easy",
+      "solution": "#include <iostream>\n\nint main() {\n    long long n;\n    if (std::cin >> n) {\n        std::cout << n * (n + 1) / 2 << '\\n';\n    }\n    return 0;\n}\n",
+      "explanation": "Сумма арифметической прогрессии считается по формуле N(N+1)/2 без цикла.",
+      "tests": [
+        {
+          "input": "5",
+          "expected": "15"
+        },
+        {
+          "input": "100",
+          "expected": "5050"
+        },
+        {
+          "input": "1",
+          "expected": "1"
+        }
+      ]
+    },
+    {
+      "id": "factorial",
+      "title": "Факториал",
+      "statement": "Дано целое число N от 0 до 20. Вычислите N!.",
+      "input": "Одно целое число N.",
+      "output": "Одно целое число — факториал N.",
+      "examples": [
+        {
+          "input": "5",
+          "output": "120"
+        },
+        {
+          "input": "0",
+          "output": "1"
+        }
+      ],
+      "tags": [
+        "циклы",
+        "факториал",
+        "арифметика"
+      ],
+      "difficulty": "easy",
+      "solution": "#include <iostream>\n\nint main() {\n    int n;\n    if (std::cin >> n) {\n        unsigned long long result = 1;\n        for (int i = 2; i <= n; ++i) result *= i;\n        std::cout << result << '\\n';\n    }\n    return 0;\n}\n",
+      "explanation": "Факториал накапливается умножением; unsigned long long хватает для N до 20.",
+      "tests": [
+        {
+          "input": "5",
+          "expected": "120"
+        },
+        {
+          "input": "0",
+          "expected": "1"
+        },
+        {
+          "input": "10",
+          "expected": "3628800"
+        }
+      ]
+    },
+    {
+      "id": "primes",
+      "title": "Простые числа до N",
+      "statement": "Дано число N. Выведите все простые числа от 2 до N включительно в возрастающем порядке.",
+      "input": "Одно целое число N (2 ≤ N ≤ 100000).",
+      "output": "Простые числа через пробел.",
+      "examples": [
+        {
+          "input": "20",
+          "output": "2 3 5 7 11 13 17 19"
+        }
+      ],
+      "tags": [
+        "простые числа",
+        "решето",
+        "массивы"
+      ],
+      "difficulty": "medium",
+      "solution": "#include <iostream>\n#include <vector>\n\nint main() {\n    int n;\n    if (!(std::cin >> n)) return 0;\n    std::vector<bool> prime(n + 1, true);\n    if (n >= 0) prime[0] = false;\n    if (n >= 1) prime[1] = false;\n    for (int i = 2; i * i <= n; ++i) {\n        if (prime[i]) {\n            for (int j = i * i; j <= n; j += i) prime[j] = false;\n        }\n    }\n    bool first = true;\n    for (int i = 2; i <= n; ++i) {\n        if (!prime[i]) continue;\n        if (!first) std::cout << ' ';\n        std::cout << i;\n        first = false;\n    }\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "explanation": "Решето Эратосфена вычёркивает кратные каждого простого числа. Сложность O(N log log N).",
+      "tests": [
+        {
+          "input": "20",
+          "expected": "2 3 5 7 11 13 17 19"
+        },
+        {
+          "input": "2",
+          "expected": "2"
+        }
+      ]
+    },
+    {
+      "id": "reverse-string",
+      "title": "Обратная строка",
+      "statement": "Дана строка. Выведите её символы в обратном порядке.",
+      "input": "Одна строка без гарантии отсутствия пробелов.",
+      "output": "Перевёрнутая строка.",
+      "examples": [
+        {
+          "input": "hello",
+          "output": "olleh"
+        },
+        {
+          "input": "abc def",
+          "output": "fed cba"
+        }
+      ],
+      "tags": [
+        "строки",
+        "алгоритмы",
+        "reverse"
+      ],
+      "difficulty": "easy",
+      "solution": "#include <iostream>\n#include <string>\n#include <algorithm>\n\nint main() {\n    std::string s;\n    std::getline(std::cin, s);\n    std::reverse(s.begin(), s.end());\n    std::cout << s << '\\n';\n    return 0;\n}\n",
+      "explanation": "std::reverse меняет порядок символов строки на месте.",
+      "tests": [
+        {
+          "input": "hello",
+          "expected": "olleh"
+        },
+        {
+          "input": "abc def",
+          "expected": "fed cba"
+        }
+      ]
+    },
+    {
+      "id": "palindrome",
+      "title": "Палиндром",
+      "statement": "Дана строка. Проверьте, читается ли она одинаково слева направо и справа налево. Регистр и пробелы учитываются.",
+      "input": "Одна строка.",
+      "output": "yes, если это палиндром, иначе no.",
+      "examples": [
+        {
+          "input": "level",
+          "output": "yes"
+        },
+        {
+          "input": "hello",
+          "output": "no"
+        }
+      ],
+      "tags": [
+        "строки",
+        "палиндром",
+        "два указателя"
+      ],
+      "difficulty": "easy",
+      "solution": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string s;\n    std::getline(std::cin, s);\n    bool ok = true;\n    for (std::size_t i = 0, j = s.size(); i < j; ++i, --j) {\n        if (s[i] != s[j - 1]) { ok = false; break; }\n    }\n    std::cout << (ok ? \"yes\" : \"no\") << '\\n';\n    return 0;\n}\n",
+      "explanation": "Два указателя идут с концов строки навстречу друг другу и сравнивают символы.",
+      "tests": [
+        {
+          "input": "level",
+          "expected": "yes"
+        },
+        {
+          "input": "hello",
+          "expected": "no"
+        },
+        {
+          "input": "a",
+          "expected": "yes"
+        }
+      ]
+    },
+    {
+      "id": "vowels",
+      "title": "Количество гласных",
+      "statement": "Дана строка из латинских букв. Посчитайте количество гласных букв a, e, i, o, u, y без учёта регистра.",
+      "input": "Одна строка.",
+      "output": "Одно целое число — количество гласных.",
+      "examples": [
+        {
+          "input": "Hello",
+          "output": "2"
+        }
+      ],
+      "tags": [
+        "строки",
+        "подсчёт",
+        "символы"
+      ],
+      "difficulty": "easy",
+      "solution": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string s;\n    std::getline(std::cin, s);\n    int count = 0;\n    for (char c : s) {\n        char x = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));\n        if (x == 'a' || x == 'e' || x == 'i' || x == 'o' || x == 'u' || x == 'y') ++count;\n    }\n    std::cout << count << '\\n';\n    return 0;\n}\n",
+      "explanation": "Приводим каждый символ к нижнему регистру и проверяем вхождение в набор гласных.",
+      "tests": [
+        {
+          "input": "Hello",
+          "expected": "2"
+        },
+        {
+          "input": "AEIOU",
+          "expected": "5"
+        }
+      ]
+    },
+    {
+      "id": "average-array",
+      "title": "Среднее значение массива",
+      "statement": "Дан массив целых чисел. Найдите среднее арифметическое его элементов.",
+      "input": "Сначала N, затем N целых чисел.",
+      "output": "Среднее значение с двумя знаками после запятой.",
+      "examples": [
+        {
+          "input": "4\n1 2 3 4",
+          "output": "2.50"
+        }
+      ],
+      "tags": [
+        "массивы",
+        "среднее",
+        "сумма"
+      ],
+      "difficulty": "easy",
+      "solution": "#include <iostream>\n#include <vector>\n#include <iomanip>\n\nint main() {\n    int n;\n    if (!(std::cin >> n) || n <= 0) return 0;\n    std::vector<long long> a(n);\n    long long sum = 0;\n    for (auto& x : a) { std::cin >> x; sum += x; }\n    std::cout << std::fixed << std::setprecision(2)\n              << static_cast<double>(sum) / n << '\\n';\n    return 0;\n}\n",
+      "explanation": "Суммируем элементы и делим на N; fixed/setprecision задают два знака после запятой.",
+      "tests": [
+        {
+          "input": "4\n1 2 3 4",
+          "expected": "2.50"
+        },
+        {
+          "input": "3\n-1 0 1",
+          "expected": "0.00"
+        }
+      ]
+    },
+    {
+      "id": "array-max",
+      "title": "Максимум в массиве",
+      "statement": "Дан массив целых чисел. Найдите его максимальный элемент.",
+      "input": "Сначала N, затем N целых чисел.",
+      "output": "Одно число — максимум.",
+      "examples": [
+        {
+          "input": "5\n4 1 9 2 7",
+          "output": "9"
+        }
+      ],
+      "tags": [
+        "массивы",
+        "максимум",
+        "поиск"
+      ],
+      "difficulty": "easy",
+      "solution": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    int n;\n    if (!(std::cin >> n) || n <= 0) return 0;\n    std::vector<long long> a(n);\n    for (auto& x : a) std::cin >> x;\n    std::cout << *std::max_element(a.begin(), a.end()) << '\\n';\n    return 0;\n}\n",
+      "explanation": "std::max_element проходит массив и возвращает итератор на максимальный элемент.",
+      "tests": [
+        {
+          "input": "5\n4 1 9 2 7",
+          "expected": "9"
+        },
+        {
+          "input": "3\n-5 -2 -9",
+          "expected": "-2"
+        }
+      ]
+    },
+    {
+      "id": "sort-array",
+      "title": "Сортировка массива",
+      "statement": "Дан массив целых чисел. Отсортируйте его по возрастанию и выведите.",
+      "input": "Сначала N, затем N целых чисел.",
+      "output": "N чисел через пробел.",
+      "examples": [
+        {
+          "input": "5\n4 1 9 2 7",
+          "output": "1 2 4 7 9"
+        }
+      ],
+      "tags": [
+        "массивы",
+        "сортировка",
+        "алгоритмы"
+      ],
+      "difficulty": "easy",
+      "solution": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    int n;\n    if (!(std::cin >> n)) return 0;\n    std::vector<long long> a(n);\n    for (auto& x : a) std::cin >> x;\n    std::sort(a.begin(), a.end());\n    for (int i = 0; i < n; ++i) {\n        if (i) std::cout << ' ';\n        std::cout << a[i];\n    }\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "explanation": "std::sort сортирует за O(N log N); остаётся аккуратно вывести элементы через пробел.",
+      "tests": [
+        {
+          "input": "5\n4 1 9 2 7",
+          "expected": "1 2 4 7 9"
+        },
+        {
+          "input": "3\n3 2 1",
+          "expected": "1 2 3"
+        }
+      ]
+    },
+    {
+      "id": "binary-search",
+      "title": "Бинарный поиск",
+      "statement": "Дан отсортированный по возрастанию массив и число X. Найдите индекс первого вхождения X или выведите -1.",
+      "input": "N, затем N чисел, затем X.",
+      "output": "Индекс с нуля или -1.",
+      "examples": [
+        {
+          "input": "5\n1 3 5 7 9\n5",
+          "output": "2"
+        }
+      ],
+      "tags": [
+        "массивы",
+        "бинарный поиск",
+        "lower_bound"
+      ],
+      "difficulty": "medium",
+      "solution": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    int n;\n    if (!(std::cin >> n)) return 0;\n    std::vector<long long> a(n);\n    for (auto& x : a) std::cin >> x;\n    long long x;\n    std::cin >> x;\n    auto it = std::lower_bound(a.begin(), a.end(), x);\n    if (it != a.end() && *it == x) std::cout << (it - a.begin()) << '\\n';\n    else std::cout << -1 << '\\n';\n    return 0;\n}\n",
+      "explanation": "lower_bound находит первый элемент не меньше X за O(log N); проверяем точное совпадение.",
+      "tests": [
+        {
+          "input": "5\n1 3 5 7 9\n5",
+          "expected": "2"
+        },
+        {
+          "input": "5\n1 3 5 7 9\n4",
+          "expected": "-1"
+        }
+      ]
+    },
+    {
+      "id": "gcd-lcm",
+      "title": "НОД и НОК",
+      "statement": "Даны два натуральных числа. Найдите их наибольший общий делитель и наименьшее общее кратное.",
+      "input": "Два натуральных числа a и b.",
+      "output": "Два числа: НОД и НОК.",
+      "examples": [
+        {
+          "input": "12 18",
+          "output": "6 36"
+        }
+      ],
+      "tags": [
+        "арифметика",
+        "НОД",
+        "НОК",
+        "алгоритм Евклида"
+      ],
+      "difficulty": "medium",
+      "solution": "#include <iostream>\n#include <numeric>\n\nint main() {\n    long long a, b;\n    if (std::cin >> a >> b) {\n        long long g = std::gcd(a, b);\n        std::cout << g << ' ' << (a / g) * b << '\\n';\n    }\n    return 0;\n}\n",
+      "explanation": "НОД даёт std::gcd. НОК считается как a / gcd(a,b) * b, чтобы избежать переполнения.",
+      "tests": [
+        {
+          "input": "12 18",
+          "expected": "6 36"
+        },
+        {
+          "input": "7 13",
+          "expected": "1 91"
+        }
+      ]
+    },
+    {
+      "id": "fibonacci",
+      "title": "Числа Фибоначчи",
+      "statement": "Выведите N-е число Фибоначчи, где F(0)=0, F(1)=1, F(n)=F(n-1)+F(n-2).",
+      "input": "Одно целое число N (0 ≤ N ≤ 90).",
+      "output": "Одно целое число.",
+      "examples": [
+        {
+          "input": "10",
+          "output": "55"
+        }
+      ],
+      "tags": [
+        "циклы",
+        "Фибоначчи",
+        "последовательности"
+      ],
+      "difficulty": "medium",
+      "solution": "#include <iostream>\n\nint main() {\n    int n;\n    if (!(std::cin >> n)) return 0;\n    unsigned long long a = 0, b = 1;\n    for (int i = 0; i < n; ++i) {\n        unsigned long long next = a + b;\n        a = b;\n        b = next;\n    }\n    std::cout << a << '\\n';\n    return 0;\n}\n",
+      "explanation": "Храним только два последних значения и обновляем их в цикле — O(N) времени и O(1) памяти.",
+      "tests": [
+        {
+          "input": "10",
+          "expected": "55"
+        },
+        {
+          "input": "0",
+          "expected": "0"
+        },
+        {
+          "input": "1",
+          "expected": "1"
+        }
+      ]
+    },
+    {
+      "id": "to-binary",
+      "title": "Перевод в двоичную систему",
+      "statement": "Дано неотрицательное целое число. Выведите его двоичное представление без ведущих нулей.",
+      "input": "Одно целое число N (0 ≤ N ≤ 10^18).",
+      "output": "Строка из нулей и единиц.",
+      "examples": [
+        {
+          "input": "10",
+          "output": "1010"
+        },
+        {
+          "input": "0",
+          "output": "0"
+        }
+      ],
+      "tags": [
+        "биты",
+        "двоичная система",
+        "числа"
+      ],
+      "difficulty": "medium",
+      "solution": "#include <iostream>\n#include <bitset>\n#include <string>\n\nint main() {\n    unsigned long long n;\n    if (!(std::cin >> n)) return 0;\n    std::string bits = std::bitset<64>(n).to_string();\n    std::size_t pos = bits.find('1');\n    std::cout << (pos == std::string::npos ? \"0\" : bits.substr(pos)) << '\\n';\n    return 0;\n}\n",
+      "explanation": "bitset<64> даёт 64 бита; убираем ведущие нули, для нуля оставляем одну цифру.",
+      "tests": [
+        {
+          "input": "10",
+          "expected": "1010"
+        },
+        {
+          "input": "0",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "calculator",
+      "title": "Простой калькулятор",
+      "statement": "Даны два целых числа и операция +, -, * или /. Выполните операцию. При делении на ноль выведите error.",
+      "input": "Два числа и символ операции.",
+      "output": "Результат или error.",
+      "examples": [
+        {
+          "input": "6 3 *",
+          "output": "18"
+        },
+        {
+          "input": "7 0 /",
+          "output": "error"
+        }
+      ],
+      "tags": [
+        "условия",
+        "калькулятор",
+        "арифметика"
+      ],
+      "difficulty": "easy",
+      "solution": "#include <iostream>\n\nint main() {\n    long long a, b;\n    char op;\n    if (!(std::cin >> a >> b >> op)) return 0;\n    if (op == '+') std::cout << a + b << '\\n';\n    else if (op == '-') std::cout << a - b << '\\n';\n    else if (op == '*') std::cout << a * b << '\\n';\n    else if (op == '/' && b != 0) std::cout << a / b << '\\n';\n    else std::cout << \"error\\n\";\n    return 0;\n}\n",
+      "explanation": "Разбираем операцию через if/else; деление проверяет ноль отдельно.",
+      "tests": [
+        {
+          "input": "6 3 *",
+          "expected": "18"
+        },
+        {
+          "input": "7 0 /",
+          "expected": "error"
+        },
+        {
+          "input": "9 3 -",
+          "expected": "6"
+        }
+      ]
+    },
+    {
+      "id": "word-count",
+      "title": "Количество слов",
+      "statement": "Дана строка. Посчитайте количество слов, разделённых пробелами.",
+      "input": "Одна строка.",
+      "output": "Одно целое число — количество слов.",
+      "examples": [
+        {
+          "input": "hello world",
+          "output": "2"
+        }
+      ],
+      "tags": [
+        "строки",
+        "слова",
+        "поток"
+      ],
+      "difficulty": "easy",
+      "solution": "#include <iostream>\n#include <string>\n#include <sstream>\n\nint main() {\n    std::string line;\n    std::getline(std::cin, line);\n    std::istringstream in(line);\n    std::string word;\n    int count = 0;\n    while (in >> word) ++count;\n    std::cout << count << '\\n';\n    return 0;\n}\n",
+      "explanation": "istringstream разбивает строку по пробелам; каждое успешное чтение слова увеличивает счётчик.",
+      "tests": [
+        {
+          "input": "hello world",
+          "expected": "2"
+        },
+        {
+          "input": "one",
+          "expected": "1"
+        }
+      ]
+    }
+  ]
+}
