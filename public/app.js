@@ -225,7 +225,7 @@
       noviceText: 'После ответа появится код. Его можно скопировать, скачать или проверить; для правок нажмите «Редактировать».',
       advancedText: 'Результат: подсветка, редактор с номерами строк, экспорт, печать и проверка.',
       prepare: ensureTourDemo,
-      target: () => (!els || els.resultSection.hidden ? null : document.querySelector('.code-card')),
+      target: () => (!els || els.resultSection.hidden ? null : document.querySelector('.result-head')),
     },
     {
       title: 'Редактор',
@@ -1666,7 +1666,7 @@
     els.explanation.innerHTML = renderExplanation(data.explanation);
     setServerStatus('ok');
     els.resultSection.scrollIntoView({
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      behavior: state.tour.active || prefersReducedMotion() ? 'auto' : 'smooth',
       block: 'start',
     });
   }
@@ -2116,6 +2116,12 @@
     if (previous && typeof previous.focus === 'function') previous.focus();
   }
 
+  function syncTourPosition() {
+    if (!state.tour.active || !state.tour.target) return;
+    positionTourSpotlight(state.tour.target);
+    positionTourCard(state.tour.target);
+  }
+
   function renderTourStep() {
     if (!state.tour.active) return;
     const step = TOUR_STEPS[state.tour.index];
@@ -2271,6 +2277,8 @@
       els.historyBtn.focus();
     });
     els.tourBtn.addEventListener('click', openTour);
+    window.addEventListener('scroll', syncTourPosition, true);
+    window.addEventListener('resize', syncTourPosition);
     els.tourSkip.addEventListener('click', closeTour);
     els.tourPrev.addEventListener('click', () => {
       if (!state.tour.active) return;
