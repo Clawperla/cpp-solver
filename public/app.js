@@ -224,7 +224,56 @@
       seniorText: 'После ответа код можно скопировать или проверить. Кнопка «Редактировать» открывает редактор.',
       noviceText: 'После ответа появится код. Его можно скопировать, скачать или проверить; для правок нажмите «Редактировать».',
       advancedText: 'Результат: подсветка, редактор с номерами строк, экспорт, печать и проверка.',
-      target: () => (!els || els.resultSection.hidden || els.checkBtn.offsetParent === null ? null : els.checkBtn),
+      prepare: ensureTourDemo,
+      target: () => (!els || els.resultSection.hidden ? null : document.querySelector('.code-card')),
+    },
+    {
+      title: 'Редактор',
+      text: 'Кнопка «Редактировать» открывает код в мини-редакторе. В нём есть номера строк, Tab-отступы и кнопка «Сбросить».',
+      childText: 'Нажми «Редактировать», чтобы поменять код. Потом нажми «Готово».',
+      noviceText: 'Нажмите «Редактировать» — код станет обычным текстом, его можно исправить. Кнопка «Готово» сохранит правку, «Сбросить» вернёт исходный код.',
+      advancedText: 'Редактор — textarea с номерами строк и Tab; правки уходят в copy/download/print/compile.',
+      target: '#editCodeBtn',
+    },
+    {
+      title: 'Копирование',
+      text: 'Кнопка «Скопировать код» кладёт текущий код в буфер обмена — уже с вашими правками.',
+      childText: 'Эта кнопка копирует код. Потом его можно вставить в другую программу.',
+      noviceText: 'Нажмите «Скопировать код». Код попадёт в буфер обмена, и его можно вставить в редактор или отправить преподавателю.',
+      advancedText: 'Clipboard API или fallback execCommand; копируется state.currentCode.',
+      target: '#copyBtn',
+    },
+    {
+      title: 'Скачать .cpp',
+      text: 'Кнопка «Скачать .cpp» сохраняет текущий код отдельным файлом на компьютер.',
+      childText: 'Эта кнопка скачивает код файлом. Его можно открыть потом.',
+      noviceText: 'Нажмите «Скачать .cpp» — на компьютер сохранится файл с кодом. Его можно открыть в блокноте или среде разработки.',
+      advancedText: 'Blob + <a download>; имя файла содержит дату и время.',
+      target: '#downloadBtn',
+    },
+    {
+      title: 'Печать и PDF',
+      text: 'Кнопка «Печать / PDF» открывает печать отчёта: условие, код и объяснение. В диалоге можно выбрать «Сохранить как PDF».',
+      childText: 'Эта кнопка открывает печать. Взрослый поможет сохранить PDF.',
+      noviceText: 'Нажмите «Печать / PDF». Откроется окно печати; там можно распечатать или выбрать «Сохранить как PDF».',
+      advancedText: 'Печатный отчёт собирается отдельно; @media print скрывает интерфейс.',
+      target: '#printBtn',
+    },
+    {
+      title: 'Проверка C++',
+      text: 'Кнопка «Проверить» компилирует текущий код и запускает его с тестовым вводом. Результат появится под кодом.',
+      childText: 'Эта кнопка проверяет код. Если есть ошибка, появится подсказка.',
+      noviceText: 'Нажмите «Проверить» — программа попробует собрать и запустить код. Ошибки появятся внизу; их можно исправить в редакторе.',
+      advancedText: 'Компиляция g++/Judge0, stdin, stdout/stderr, лимиты времени и вывода.',
+      target: '#checkBtn',
+    },
+    {
+      title: 'Копировать объяснение',
+      text: 'Маленькая кнопка «Копировать» рядом с объяснением копирует только текст объяснения — без кода.',
+      childText: 'Эта кнопка копирует объяснение, если нужно отправить его отдельно.',
+      noviceText: 'Кнопка «Копировать» у заголовка объяснения копирует только объяснение, без кода.',
+      advancedText: 'Копирует state.currentExplanation отдельно от кода.',
+      target: '#copyExplanationBtn',
     },
     {
       title: 'Готово',
@@ -2022,6 +2071,23 @@
     document.documentElement.classList.remove('dialog-open');
   }
 
+  const TUTORIAL_DEMO = {
+    problem: 'Даны два целых числа. Найдите их сумму.',
+    code: '#include <iostream>\n\nint main() {\n    long long a, b;\n    if (!(std::cin >> a >> b)) return 0;\n    std::cout << a + b << "\\n";\n    return 0;\n}\n',
+    explanation: 'Программа читает два целых числа, складывает их и выводит сумму. Тип long long защищает от переполнения на больших значениях.',
+    provider: { id: 'demo', label: 'Демо-режим', short: 'Демо' },
+    model: 'подготовленный пример',
+    mode: 'demo',
+    explanationLevel: 'detailed',
+    elapsedMs: 0,
+  };
+
+  function ensureTourDemo() {
+    if (!els.resultSection.hidden) return;
+    state.currentProblem = TUTORIAL_DEMO.problem;
+    renderResult(TUTORIAL_DEMO);
+  }
+
   function openTour() {
     if (state.tour.active) return;
     if (els.dialog.open) closeSettings();
@@ -2054,6 +2120,7 @@
     if (!state.tour.active) return;
     const step = TOUR_STEPS[state.tour.index];
     if (!step) return;
+    if (typeof step.prepare === 'function') step.prepare();
     const token = ++state.tour.renderToken;
     const target = typeof step.target === 'function'
       ? step.target()
