@@ -370,17 +370,49 @@
       <div class="settings-head">
         <div>
           <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Первый запуск</p>
-          <h2 id="ageTitle">Сколько тебе лет?</h2>
+          <h2 id="ageTitle">Сколько вам лет?</h2>
         </div>
       </div>
-      <p class="settings-intro" id="ageText">Это нужно только для того, чтобы подобрать понятность подсказок. Возраст хранится в этом браузере и никуда не отправляется.</p>
+      <p class="settings-intro" id="ageText">Это нужно, чтобы подобрать тон и подробность подсказок. Возраст хранится только в этом браузере и никуда не отправляется.</p>
       <div class="age-options" role="group" aria-label="Возраст">
         <button type="button" class="age-option" data-age-group="child">Младше 12</button>
         <button type="button" class="age-option" data-age-group="teen">12–17</button>
-        <button type="button" class="age-option" data-age-group="adult">18+</button>
+        <button type="button" class="age-option" data-age-group="young">18–29</button>
+        <button type="button" class="age-option" data-age-group="adult">30–49</button>
+        <button type="button" class="age-option" data-age-group="senior">50+</button>
       </div>
       <div class="settings-actions">
         <button type="button" class="danger-link" id="ageSkip">Пропустить</button>
+        <span class="field-hint">Спросим только один раз</span>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="settings-dialog skill-dialog" id="skillDialog" aria-labelledby="skillTitle" aria-describedby="skillText">
+    <div class="settings-panel skill-panel">
+      <div class="settings-head">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Первый запуск</p>
+          <h2 id="skillTitle">Насколько уверенно вы пользуетесь компьютером?</h2>
+        </div>
+      </div>
+      <p class="settings-intro" id="skillText">От этого зависит, насколько подробно объяснять кнопки и шаги. Ответ хранится только в браузере.</p>
+      <div class="skill-options" role="group" aria-label="Уровень владения компьютером">
+        <button type="button" class="skill-option" data-skill-level="novice">
+          <span class="skill-title">Почти не пользуюсь</span>
+          <span class="skill-desc">Простые действия, браузер и файлы</span>
+        </button>
+        <button type="button" class="skill-option" data-skill-level="confident">
+          <span class="skill-title">Уверенно</span>
+          <span class="skill-desc">Браузер, интернет, документы</span>
+        </button>
+        <button type="button" class="skill-option" data-skill-level="advanced">
+          <span class="skill-title">IT / программирование</span>
+          <span class="skill-desc">Код, терминал, технические термины</span>
+        </button>
+      </div>
+      <div class="settings-actions">
+        <button type="button" class="danger-link" id="skillSkip">Пропустить</button>
         <span class="field-hint">Спросим только один раз</span>
       </div>
     </div>

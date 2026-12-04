@@ -3981,7 +3981,7 @@ html.tour-open {
 
 .age-options {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
   gap: 8px;
   margin-top: 18px;
 }
@@ -4021,5 +4021,62 @@ html.tour-open {
 
 [data-style="terminal"] .age-option,
 [data-style="contrast"] .age-option {
+  border-radius: 0;
+}
+
+.skill-dialog {
+  width: min(560px, calc(100vw - 32px));
+}
+
+.skill-options {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.skill-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+  color: var(--ink);
+  text-align: left;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.skill-option:hover,
+.skill-option:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.skill-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.skill-desc {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.skill-option:hover .skill-desc,
+.skill-option:focus-visible .skill-desc {
+  color: var(--ink-soft);
+}
+
+[data-skill-level="novice"] #tourText,
+[data-age-group="senior"] #tourText {
+  font-size: 15px;
+  line-height: 1.72;
+}
+
+[data-style="terminal"] .skill-option,
+[data-style="contrast"] .skill-option {
   border-radius: 0;
 }

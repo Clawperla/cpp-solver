@@ -88,7 +88,7 @@
     compileSeq: 0,
     tour: { active: false, index: 0, target: null, previousFocus: null, renderToken: 0 },
     history: [],
-    onboarding: { ageAsked: false, ageGroup: 'unknown', autoTourShown: false },
+    onboarding: { ageAsked: false, ageGroup: 'unknown', skillAsked: false, skillLevel: 'unknown', autoTourShown: false },
   };
 
   let els = null;
@@ -139,74 +139,104 @@
     {
       title: 'Как пользоваться',
       text: 'Короткий тур по сайту: условие, примеры, объяснение, запуск решения, доступ, история и настройки. Можно пропустить и вернуться позже.',
-      youngText: 'Привет! Я покажу, куда нажимать, чтобы решить задачу. Если устанешь — нажми «Пропустить».',
+      childText: 'Привет! Я покажу, куда нажимать, чтобы решить задачу. Если устанешь — нажми «Пропустить».',
       adultText: 'Краткий обзор: ввод условия, уровни объяснения, запуск, доступ к модели, история, настройки и проверка кода.',
+      seniorText: 'Не спешите. Я покажу основные элементы по порядку. Тур можно пропустить и открыть снова.',
+      noviceText: 'Сейчас я покажу по шагам. Ничего устанавливать не нужно. Если устали — нажмите «Пропустить».',
+      advancedText: 'Обзор интерфейса: ввод, шаблоны, уровни объяснения, провайдер, история, настройки и проверка.',
       target: null,
     },
     {
       title: 'Условие задачи',
       text: 'Вставьте условие целиком: формат ввода, формат вывода и ограничения. Чем точнее текст, тем лучше результат.',
-      youngText: 'Сюда вставь условие задачи. Если есть пример ввода и вывода — тоже вставь.',
+      childText: 'Сюда вставь условие задачи. Если есть пример ввода и вывода — тоже вставь.',
       adultText: 'Условие принимается целиком, включая формат ввода/вывода и ограничения.',
+      seniorText: 'Скопируйте условие задачи в это большое поле. Формат ввода и вывода можно вставить целиком.',
+      noviceText: 'Это поле для текста задачи. Нажмите на него, вставьте условие и при необходимости пример ввода и вывода.',
+      advancedText: 'Условие передаётся целиком; формат ввода/вывода и ограничения улучшают результат.',
       target: '#problem',
     },
     {
       title: 'Примеры',
       text: 'Готовые примеры подставляют условие одним нажатием. Удобно, чтобы быстро проверить интерфейс.',
-      youngText: 'Эти кнопки подставляют готовые примеры. Попробуй одну.',
+      childText: 'Эти кнопки подставляют готовые примеры. Попробуй одну.',
       adultText: 'Примеры подставляют шаблонные условия для быстрой проверки.',
+      seniorText: 'Кнопки с примерами подставят готовое условие. Это безопасно.',
+      noviceText: 'Это готовые примеры. Нажмите на любую кнопку — условие появится само.',
+      advancedText: 'Шаблоны подставляют примеры; удобно для быстрой проверки интерфейса.',
       target: '.examples',
     },
     {
       title: 'Объяснение',
       text: 'Выберите, насколько подробно объяснять решение: кратко, подробно или по строкам.',
-      youngText: 'Здесь выбирается, как подробно объяснять решение.',
+      childText: 'Здесь выбирается, как подробно объяснять решение.',
       adultText: 'Уровень детализации объяснения.',
+      seniorText: 'Выберите подробность объяснения. Для начала подойдёт «Подробно».',
+      noviceText: 'Здесь выберите, как объяснять. Для первого раза лучше «Подробно».',
+      advancedText: 'Уровень детализации влияет на промпт объяснения.',
       target: '.level-picker',
     },
     {
       title: 'Запуск решения',
       text: 'Нажмите «Решить задачу». Первый ответ может занять 20–40 секунд: локальная модель загружается в память.',
-      youngText: 'Нажми «Решить задачу». Первый ответ может идти 20–40 секунд.',
+      childText: 'Нажми «Решить задачу». Первый ответ может идти 20–40 секунд.',
       adultText: 'Локальная модель загружается при первом запросе; в облачном режиме время зависит от провайдера.',
+      seniorText: 'Нажмите «Решить задачу». Первый ответ может идти 20–40 секунд — это нормально.',
+      noviceText: 'Нажмите эту кнопку. Ответ может идти до минуты — подождите, страницу закрывать не нужно.',
+      advancedText: 'Запрос уходит в локальную Ollama или облачный провайдер; первый вызов грузит модель.',
       target: '#solveBtn',
     },
     {
       title: 'Встроенный доступ',
       text: 'Ключ не нужен, если доступна локальная модель. Если она не запущена, откройте настройки и добавьте свой API-ключ.',
-      youngText: 'Если написано «Встроенный доступ», ключ не нужен.',
+      childText: 'Если написано «Встроенный доступ», ключ не нужен.',
       adultText: 'Встроенный доступ не требует ключа; иначе выберите провайдера в настройках.',
+      seniorText: 'Если доступна локальная модель, ключ не нужен. Иначе ключ добавляется в настройках.',
+      noviceText: 'Если написано «Встроенный доступ», ключ не нужен. Если попросит ключ — позовите взрослого или преподавателя.',
+      advancedText: 'Ключ нужен только для внешнего провайдера; локальная модель работает без ключа.',
       target: '#keyStatus',
     },
     {
       title: 'История',
       text: 'Здесь сохраняются последние решения. Нажмите на запись, чтобы вернуть задачу и код. История остаётся только в этом браузере.',
-      youngText: 'История сохраняет решённые задачи. Можно вернуться к ним.',
+      childText: 'История сохраняет решённые задачи. Можно вернуться к ним.',
       adultText: 'История локальна: последние 30 решений.',
+      seniorText: 'История хранится в этом браузере: последние 30 задач.',
+      noviceText: 'Кнопка «История» покажет прошлые задачи. Нажмите на запись, чтобы вернуть код.',
+      advancedText: 'История — localStorage, последние 30 записей.',
       target: '#historyBtn',
     },
     {
       title: 'Настройки',
       text: 'Здесь выбираются провайдер, ключ, стиль сайта и тема. Для встроенной модели ключ не требуется.',
-      youngText: 'В настройках можно поменять оформление и добавить ключ, если попросит взрослый.',
+      childText: 'В настройках можно поменять оформление и добавить ключ, если попросит взрослый.',
       adultText: 'Провайдер, ключ, стиль и тема.',
+      seniorText: 'В настройках меняются стиль, тема и провайдер. Оформление можно вернуть.',
+      noviceText: 'В настройках можно поменять оформление и тему. Ничего не сломается.',
+      advancedText: 'Провайдер, ключ, стиль, тема; настройки сохраняются локально.',
       target: '#openSettings',
     },
     {
       title: 'Результат',
       text: 'После ответа появятся код, объяснение, копирование и проверка C++. Кнопка «Проверить» компилирует решение на сервере.',
-      youngText: 'После ответа код можно скопировать, скачать или проверить. Его также можно редактировать.',
+      childText: 'После ответа код можно скопировать, скачать или проверить. Его также можно редактировать.',
       adultText: 'Код можно редактировать, копировать, скачать, распечатать и проверить.',
+      seniorText: 'После ответа код можно скопировать или проверить. Кнопка «Редактировать» открывает редактор.',
+      noviceText: 'После ответа появится код. Его можно скопировать, скачать или проверить; для правок нажмите «Редактировать».',
+      advancedText: 'Результат: подсветка, редактор с номерами строк, экспорт, печать и проверка.',
       target: () => (!els || els.resultSection.hidden || els.checkBtn.offsetParent === null ? null : els.checkBtn),
     },
     {
       title: 'Готово',
       text: 'Тур закончен. Его можно открыть снова кнопкой «Туториал» в шапке сайта.',
-      youngText: 'Готово! Если захочешь повторить — нажми «Туториал» в шапке.',
+      childText: 'Готово! Если захочешь повторить — нажми «Туториал» в шапке.',
       adultText: 'Повторный запуск — кнопка «Туториал» в шапке.',
+      seniorText: 'Готово. Тур можно открыть снова кнопкой «Туториал».',
+      noviceText: 'Готово! Если что-то забыли — нажмите «Туториал» в шапке.',
+      advancedText: 'Повторный тур — «Туториал»; настройки сохраняются.',
       target: null,
     },
-  ];
+  ];;
 
   function cacheElements() {
     els = {
@@ -300,6 +330,8 @@
       toast: $('#toast'),
       ageDialog: $('#ageDialog'),
       ageSkip: $('#ageSkip'),
+      skillDialog: $('#skillDialog'),
+      skillSkip: $('#skillSkip'),
       historyBtn: $('#historyBtn'),
       historyDialog: $('#historyDialog'),
       historyList: $('#historyList'),
@@ -404,9 +436,14 @@
       if (!data || typeof data !== 'object') return;
       if (data.ageAsked === true) state.onboarding.ageAsked = true;
       if (data.autoTourShown === true) state.onboarding.autoTourShown = true;
-      if (['child', 'teen', 'adult', 'unknown'].includes(data.ageGroup)) {
+      if (['child', 'teen', 'young', 'adult', 'senior', 'unknown'].includes(data.ageGroup)) {
         state.onboarding.ageGroup = data.ageGroup;
       }
+      if (data.skillAsked === true) state.onboarding.skillAsked = true;
+      if (['novice', 'confident', 'advanced', 'unknown'].includes(data.skillLevel)) {
+        state.onboarding.skillLevel = data.skillLevel;
+      }
+      applyOnboardingTone();
     } catch {
       // ignore
     }
@@ -431,21 +468,74 @@
     if (typeof els.ageDialog.showModal === 'function') els.ageDialog.showModal();
     else els.ageDialog.setAttribute('open', '');
     document.documentElement.classList.add('dialog-open');
-    setTimeout(() => document.querySelector('[data-age-group="teen"]')?.focus(), 50);
+    setTimeout(() => document.querySelector('button[data-age-group="teen"]')?.focus(), 50);
+  }
+
+  function applyOnboardingTone() {
+    document.documentElement.dataset.ageGroup = state.onboarding.ageGroup;
+    document.documentElement.dataset.skillLevel = state.onboarding.skillLevel;
+  }
+
+  function closeSkillDialog() {
+    if (typeof els.skillDialog.close === 'function' && els.skillDialog.open) els.skillDialog.close();
+    else els.skillDialog.removeAttribute('open');
+    document.documentElement.classList.remove('dialog-open');
+  }
+
+  function showSkillPrompt() {
+    if (!state.config || state.onboarding.skillAsked || els.skillDialog.open) return;
+    if (!state.onboarding.ageAsked) {
+      showAgePrompt();
+      return;
+    }
+    if (typeof els.skillDialog.showModal === 'function') els.skillDialog.showModal();
+    else els.skillDialog.setAttribute('open', '');
+    document.documentElement.classList.add('dialog-open');
+    setTimeout(() => document.querySelector('button[data-skill-level="confident"]')?.focus(), 50);
+  }
+
+  function finishOnboarding() {
+    if (state.onboarding.autoTourShown) return;
+    state.onboarding.autoTourShown = true;
+    persistOnboarding();
+    setTimeout(openTour, 220);
   }
 
   function completeAge(ageGroup) {
     state.onboarding.ageAsked = true;
-    state.onboarding.ageGroup = ['child', 'teen', 'adult'].includes(ageGroup) ? ageGroup : 'unknown';
-    state.onboarding.autoTourShown = true;
+    state.onboarding.ageGroup = ['child', 'teen', 'young', 'adult', 'senior'].includes(ageGroup)
+      ? ageGroup
+      : 'unknown';
+    applyOnboardingTone();
     persistOnboarding();
     closeAgeDialog();
-    setTimeout(() => openTour(), 220);
+    if (!state.onboarding.skillAsked) setTimeout(showSkillPrompt, 220);
+    else finishOnboarding();
+  }
+
+  function completeSkill(skillLevel) {
+    state.onboarding.skillAsked = true;
+    state.onboarding.skillLevel = ['novice', 'confident', 'advanced'].includes(skillLevel)
+      ? skillLevel
+      : 'unknown';
+    applyOnboardingTone();
+    persistOnboarding();
+    closeSkillDialog();
+    if (!state.onboarding.ageAsked) {
+      setTimeout(showAgePrompt, 220);
+      return;
+    }
+    finishOnboarding();
   }
 
   function tourStepText(step) {
+    const skill = state.onboarding.skillLevel;
+    if (skill === 'novice' && step.noviceText) return step.noviceText;
+    if (skill === 'advanced' && step.advancedText) return step.advancedText;
+
     const group = state.onboarding.ageGroup;
-    if (group === 'child' && step.youngText) return step.youngText;
+    if (group === 'child' && step.childText) return step.childText;
+    if (group === 'senior' && step.seniorText) return step.seniorText;
     if (group === 'adult' && step.adultText) return step.adultText;
     return step.text;
   }
@@ -454,6 +544,10 @@
     if (!state.config) return;
     if (!state.onboarding.ageAsked) {
       setTimeout(showAgePrompt, 300);
+      return;
+    }
+    if (!state.onboarding.skillAsked) {
+      setTimeout(showSkillPrompt, 300);
       return;
     }
     if (!state.onboarding.autoTourShown) {
@@ -2079,15 +2173,26 @@
   }
 
   function bindEvents() {
-    document.querySelectorAll('[data-age-group]').forEach((button) => {
+    document.querySelectorAll('button[data-age-group]').forEach((button) => {
       button.addEventListener('click', () => completeAge(button.dataset.ageGroup));
     });
+    document.querySelectorAll('button[data-skill-level]').forEach((button) => {
+      button.addEventListener('click', () => completeSkill(button.dataset.skillLevel));
+    });
     els.ageSkip.addEventListener('click', () => completeAge('unknown'));
+    els.skillSkip.addEventListener('click', () => completeSkill('unknown'));
     els.ageDialog.addEventListener('cancel', (event) => {
       event.preventDefault();
       completeAge('unknown');
     });
+    els.skillDialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      completeSkill('unknown');
+    });
     els.ageDialog.addEventListener('close', () => {
+      document.documentElement.classList.remove('dialog-open');
+    });
+    els.skillDialog.addEventListener('close', () => {
       document.documentElement.classList.remove('dialog-open');
     });
     els.historyBtn.addEventListener('click', openHistory);
@@ -2259,6 +2364,7 @@
     loadStoredSettings();
     loadHistory();
     loadOnboarding();
+    applyOnboardingTone();
     applyStyle();
     const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
     themeMedia.addEventListener?.('change', () => {
