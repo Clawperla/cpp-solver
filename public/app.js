@@ -846,13 +846,14 @@
 
   function hasKeyFor(provider) {
     if (!provider) return false;
+    if (provider.keyless) return true;
     if (provider.requiresKey === false) return Boolean(provider.available);
     return Boolean((state.settings.keys[provider.id] || '').trim()) || Boolean(provider.hasServerKey);
   }
 
   function currentInputLimit() {
     const provider = getProvider();
-    if (provider?.requiresKey === false) {
+    if (provider?.id === 'builtin') {
       return state.config?.builtin?.limits?.maxInputChars || 12000;
     }
     return state.config?.maxInputChars || DEFAULT_MAX_INPUT;
@@ -881,7 +882,8 @@
     if (!provider) return;
 
     const localKey = Boolean((state.settings.keys[provider.id] || '').trim());
-    const isBuiltin = provider.requiresKey === false;
+    const isBuiltin = provider.id === 'builtin';
+    const isKeyless = provider.keyless === true;
     const ready = hasKeyFor(provider);
 
     els.keyStatus.classList.toggle('is-ready', ready);
@@ -893,6 +895,13 @@
         'aria-label',
         provider.available ? 'Встроенная локальная модель готова' : 'Встроенная модель не запущена',
       );
+    } else if (isKeyless) {
+      els.keyStatusText.textContent = `${provider.short} · бесплатно`;
+      els.keyStatus.setAttribute(
+        'aria-label',
+        'Бесплатный внешний API без ключа; задача уходит в интернет',
+      );
+      els.keyStatus.title = 'Бесплатный внешний API без ключа; задача уходит в интернет';
     } else if (ready) {
       els.keyStatusText.textContent = `${provider.short} · ${localKey ? 'ключ сохранён' : 'ключ на сервере'}`;
       els.keyStatus.setAttribute('aria-label', `Настройки: ${provider.label}, ключ готов`);
@@ -904,7 +913,9 @@
     els.solveHint.textContent = ready
       ? isBuiltin
         ? 'Локальная модель'
-        : 'Время зависит от модели'
+        : isKeyless
+          ? 'Бесплатный API'
+          : 'Время зависит от модели'
       : isBuiltin
         ? 'Модель не запущена'
         : 'Сначала добавьте ключ';
@@ -1056,15 +1067,16 @@
       const builtinProvider = providers.find((item) => item.id === 'builtin' && item.available);
       const savedUsable = Boolean(
         savedProvider &&
-          (savedProvider.requiresKey === false
-            ? savedProvider.available
-            : savedProvider.hasServerKey || (state.settings.keys[savedProvider.id] || '').trim()),
+          (savedProvider.keyless ||
+            (savedProvider.requiresKey === false
+              ? savedProvider.available
+              : savedProvider.hasServerKey || (state.settings.keys[savedProvider.id] || '').trim())),
       );
 
       let provider;
       if (builtinProvider && (!savedProvider || !savedUsable)) {
         provider = builtinProvider;
-      } else if (savedProvider && (savedProvider.requiresKey !== false || savedProvider.available)) {
+      } else if (savedProvider && (savedProvider.keyless || savedProvider.requiresKey !== false || savedProvider.available)) {
         provider = savedProvider;
       } else {
         provider =
@@ -1075,7 +1087,7 @@
       state.settings.provider = provider.id;
 
       // Не тащим модель от другого провайдера; для локальной — всегда её модель.
-      if (!savedProvider || savedProvider.id !== provider.id || provider.requiresKey === false) {
+      if (!savedProvider || savedProvider.id !== provider.id || provider.id === 'builtin') {
         state.settings.model = provider.defaultModel;
       }
       if (!state.settings.model) state.settings.model = provider.defaultModel;
@@ -1125,7 +1137,7 @@
     link.href = provider.keyUrl;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.textContent = 'Где взять ключ ↗';
+    link.textContent = provider.keyless ? 'О сервисе ↗' : 'Где взять ключ ↗';
     els.keyHelp.append(link);
   }
 
@@ -1134,15 +1146,16 @@
     const provider = getProvider(state.draft.provider);
     if (!provider) return;
 
-    const isLocal = provider.requiresKey === false;
+    const isLocal = provider.id === 'builtin';
+    const isKeyless = provider.keyless === true;
     const style = normalizeStyle(state.draft.style);
     els.providerSelect.value = provider.id;
     els.themeField.hidden = style !== 'classic';
     updateStyleButtons(style);
-    els.apiKeyField.hidden = isLocal;
+    els.apiKeyField.hidden = isLocal || isKeyless;
     els.modelField.hidden = isLocal;
-    els.localNote.hidden = !isLocal;
-    els.settingsKeyNote.hidden = isLocal;
+    els.localNote.hidden = !(isLocal || isKeyless);
+    els.settingsKeyNote.hidden = isLocal || isKeyless;
     const builtinLimit = Number(state.config?.builtin?.limits?.perClientDaily) || 0;
     els.localNote.textContent = isLocal
       ? provider.available
@@ -1152,7 +1165,9 @@
               : ''
           }`
         : `Локальная модель ${provider.defaultModel} не запущена. Запустите Ollama и обновите страницу.`
-      : '';
+      : isKeyless
+        ? 'Бесплатный публичный API Pollinations. Ключ не нужен, но задача уходит на внешний сервер. Для приватности используйте локальную модель.'
+        : '';
 
     els.apiKey.value = state.draft.keys[provider.id] || '';
     els.apiKey.placeholder = provider.hasServerKey
@@ -1161,7 +1176,7 @@
     els.modelInput.value = state.draft.model || provider.defaultModel;
     els.modelInput.placeholder = provider.defaultModel;
 
-    els.serverKeyHint.hidden = isLocal || !provider.hasServerKey;
+    els.serverKeyHint.hidden = isLocal || isKeyless || !provider.hasServerKey;
     if (provider.hasServerKey && !isLocal) {
       els.serverKeyHint.textContent = `На сервере уже задан ключ для ${provider.label}. Можно оставить поле пустым.`;
     }
@@ -1229,13 +1244,13 @@
     const provider = getProvider(state.draft.provider);
     if (!provider) return;
 
-    if (provider.requiresKey !== false) {
+    if (provider.requiresKey !== false && !provider.keyless) {
       const key = els.apiKey.value.trim();
       if (key) state.draft.keys[provider.id] = key;
       else delete state.draft.keys[provider.id];
     }
 
-    const model = provider.requiresKey === false
+    const model = provider.id === 'builtin'
       ? provider.defaultModel
       : els.modelInput.value.trim() || provider.defaultModel;
     state.settings.provider = provider.id;
@@ -1758,7 +1773,7 @@
         });
         return;
       }
-      if (provider.requiresKey === false) {
+      if (provider.id === 'builtin') {
         if (!provider.available) {
           showError(
             'Локальная модель не запущена. Запустите Ollama, проверьте модель в настройках или добавьте свой API-ключ.',
@@ -1795,7 +1810,7 @@
     state.controller = controller;
     state.abortReason = '';
 
-    const baseTimeout = provider?.requiresKey === false
+    const baseTimeout = provider?.id === 'builtin'
       ? (Number(state.config.builtin?.limits?.timeoutMs) || 180000) * 3
       : Number(state.config.requestTimeoutMs) || 120000;
     const timeoutMs = Math.min(600000, Math.max(30000, baseTimeout + 15000));

@@ -8,6 +8,7 @@ import {
   callModel,
   getDefaultProviderId,
   getProvider,
+  isProviderEnabled,
   publicProviderList,
   resolveModel,
   serverKeyFor,
@@ -179,10 +180,13 @@ function handleSolve(req, res) {
     if (!provider) {
       throw new HTTPError(400, 'Неизвестный провайдер. Выберите его в настройках.', 'UNKNOWN_PROVIDER');
     }
+    if (!isProviderEnabled(provider)) {
+      throw new HTTPError(400, 'Этот провайдер отключён на сервере.', 'PROVIDER_DISABLED');
+    }
 
     const model = resolveModel(provider, body.model, settings);
     const apiKey = clientKey || serverKeyFor(provider);
-    if (!apiKey) {
+    if (!apiKey && provider.keyless !== true) {
       throw new HTTPError(
         400,
         `Для ${provider.label} не настроен API-ключ. Добавьте его в настройках на сайте (⚙) или в файле .env.`,

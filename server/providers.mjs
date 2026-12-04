@@ -45,6 +45,21 @@ const PROVIDERS = [
     note: 'Groq API',
   },
   {
+    id: 'pollinations',
+    label: 'Pollinations (бесплатно)',
+    short: 'Pollinations',
+    defaultModel: 'openai',
+    suggestedModels: ['openai', 'openai-fast'],
+    baseUrl: 'https://text.pollinations.ai/openai',
+    baseUrlEnv: 'POLLINATIONS_BASE_URL',
+    keyEnv: 'POLLINATIONS_API_KEY',
+    keyUrl: 'https://pollinations.ai/',
+    free: true,
+    keyless: true,
+    requiresKey: false,
+    note: 'Публичный API без ключа; данные уходят в интернет',
+  },
+  {
     id: 'openai',
     label: 'OpenAI',
     short: 'OpenAI',
@@ -74,15 +89,30 @@ const PROVIDERS = [
 
 const PROVIDER_BY_ID = new Map(PROVIDERS.map((provider) => [provider.id, provider]));
 
+function providerEnabled(provider) {
+  return provider.id !== 'pollinations' || process.env.POLLINATIONS_ENABLED !== '0';
+}
+
+export function isProviderEnabled(provider) {
+  return providerEnabled(provider);
+}
+
+function activeProviders() {
+  return PROVIDERS.filter(providerEnabled);
+}
+
 export function getProvider(id) {
   return PROVIDER_BY_ID.get(id);
 }
 
 export function getDefaultProviderId(settings) {
   const preferred = getProvider(settings.defaultProvider);
-  if (preferred && serverKeyFor(preferred)) return preferred.id;
-  const withKey = PROVIDERS.find((provider) => serverKeyFor(provider));
-  return preferred?.id || withKey?.id || 'gemini';
+  if (preferred && providerEnabled(preferred) && (preferred.keyless || serverKeyFor(preferred))) {
+    return preferred.id;
+  }
+  const withKey = activeProviders().find((provider) => provider.keyless || serverKeyFor(provider));
+  if (withKey) return withKey.id;
+  return preferred && providerEnabled(preferred) ? preferred.id : 'gemini';
 }
 
 export function serverKeyFor(provider) {
@@ -95,7 +125,7 @@ export function baseUrlFor(provider) {
 }
 
 export function publicProviderList(settings) {
-  return PROVIDERS.map((provider) => ({
+  return activeProviders().map((provider) => ({
     id: provider.id,
     label: provider.label,
     short: provider.short,
@@ -106,6 +136,9 @@ export function publicProviderList(settings) {
     suggestedModels: provider.suggestedModels,
     keyUrl: provider.keyUrl,
     free: provider.free,
+    keyless: provider.keyless === true,
+    requiresKey: provider.requiresKey !== false,
+    available: provider.keyless === true ? true : undefined,
     note: provider.note,
     hasServerKey: Boolean(serverKeyFor(provider)),
   }));
