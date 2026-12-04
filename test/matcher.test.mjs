@@ -12,7 +12,7 @@ test('нормализация приводит текст к нижнему р�
 
 test('стоп-слова и окончания не мешают поиску', () => {
   const tokens = tokenize('Даны два целых числа. Найдите их сумму.');
-  assert.ok(tokens.includes('два'));
+  assert.ok(tokens.includes('2'));
   assert.ok(tokens.includes('сумм'));
   assert.ok(!tokens.includes('найдите'));
 });
