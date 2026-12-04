@@ -436,7 +436,7 @@
       if (!data || typeof data !== 'object') return;
       if (data.ageAsked === true) state.onboarding.ageAsked = true;
       if (data.autoTourShown === true) state.onboarding.autoTourShown = true;
-      if (['child', 'teen', 'young', 'adult', 'senior', 'unknown'].includes(data.ageGroup)) {
+      if (['child', 'teen', 'young', 'adult', 'middle', 'senior', 'unknown'].includes(data.ageGroup)) {
         state.onboarding.ageGroup = data.ageGroup;
       }
       if (data.skillAsked === true) state.onboarding.skillAsked = true;
@@ -503,7 +503,7 @@
 
   function completeAge(ageGroup) {
     state.onboarding.ageAsked = true;
-    state.onboarding.ageGroup = ['child', 'teen', 'young', 'adult', 'senior'].includes(ageGroup)
+    state.onboarding.ageGroup = ['child', 'teen', 'young', 'adult', 'middle', 'senior'].includes(ageGroup)
       ? ageGroup
       : 'unknown';
     applyOnboardingTone();
@@ -536,7 +536,7 @@
     const group = state.onboarding.ageGroup;
     if (group === 'child' && step.childText) return step.childText;
     if (group === 'senior' && step.seniorText) return step.seniorText;
-    if (group === 'adult' && step.adultText) return step.adultText;
+    if ((group === 'adult' || group === 'middle') && step.adultText) return step.adultText;
     return step.text;
   }
 
