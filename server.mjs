@@ -11,7 +11,7 @@ const PUBLIC_DIR = path.join(ROOT, 'public');
 const DATA_FILE = path.join(ROOT, 'data', 'tasks.json');
 const PORT = Number.parseInt(process.env.PORT || '8788', 10);
 const HOST = process.env.HOST || '0.0.0.0';
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 
 const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8',
