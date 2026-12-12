@@ -3890,6 +3890,44 @@ html.tour-open {
   height: min(62vh, 620px);
   min-height: 300px;
   background: var(--code-bg);
+  animation: code-panel-in 0.18s ease both;
+}
+
+.code-editor-input {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--code-bg);
+}
+
+.code-highlight {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+  padding: 20px 22px;
+  overflow: hidden;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 420;
+  line-height: 1.72;
+  tab-size: 4;
+  white-space: pre;
+  pointer-events: none;
+  scrollbar-width: none;
+}
+
+.code-highlight code {
+  display: block;
+  min-height: 100%;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  white-space: inherit;
 }
 
 .code-editor[hidden] {
@@ -3912,6 +3950,9 @@ html.tour-open {
 }
 
 #codeEditor {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -3919,8 +3960,10 @@ html.tour-open {
   border: 0;
   outline: none;
   resize: none;
-  background: var(--code-bg);
-  color: var(--code-text);
+  background: transparent;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--code-text);
   font-family: var(--font-mono);
   font-size: 13.5px;
   font-weight: 420;
@@ -3938,8 +3981,8 @@ html.tour-open {
 }
 
 #codeEditor::selection {
-  background: var(--accent);
-  color: var(--bg);
+  background: rgba(47, 92, 255, 0.42);
+  color: transparent;
 }
 
 @media (max-width: 640px) {
@@ -3964,7 +4007,8 @@ html.tour-open {
     font-size: 12px;
   }
 
-  #codeEditor {
+  #codeEditor,
+  .code-highlight {
     padding: 16px 12px;
     font-size: 12px;
   }
@@ -4098,5 +4142,28 @@ html.tour-open {
   .site-footer {
     content-visibility: auto;
     contain-intrinsic-size: 1px 240px;
+  }
+}
+
+
+.code-scroll:not([hidden]) {
+  animation: code-panel-in 0.18s ease both;
+}
+
+@keyframes code-panel-in {
+  from {
+    opacity: 0.55;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .code-editor,
+  .code-scroll {
+    animation: none;
   }
 }

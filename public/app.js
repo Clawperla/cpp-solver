@@ -81,6 +81,7 @@
     loadStartedAt: 0,
     toastTimer: null,
     copyTimer: null,
+    editorHighlightTimer: null,
     draft: null,
     compileBusy: false,
     compileController: null,
@@ -408,6 +409,8 @@
       solutionPre: $('#solutionPre'),
       codeEditorWrap: $('#codeEditorWrap'),
       codeEditor: $('#codeEditor'),
+      codeHighlight: $('#codeHighlight'),
+      codeHighlightCode: $('#codeHighlightCode'),
       codeLineNumbers: $('#codeLineNumbers'),
       editCodeBtn: $('#editCodeBtn'),
       resetCodeBtn: $('#resetCodeBtn'),
@@ -1627,7 +1630,39 @@
   function updateCodeLineNumbers() {
     const count = Math.max(1, els.codeEditor.value.split('\n').length);
     els.codeLineNumbers.textContent = Array.from({ length: count }, (_, index) => String(index + 1)).join('\n');
+    syncCodeEditorScroll();
+  }
+
+  function syncCodeEditorScroll() {
     els.codeLineNumbers.scrollTop = els.codeEditor.scrollTop;
+    if (els.codeHighlight) {
+      els.codeHighlight.scrollTop = els.codeEditor.scrollTop;
+      els.codeHighlight.scrollLeft = els.codeEditor.scrollLeft;
+    }
+  }
+
+  function refreshEditorHighlight() {
+    if (!els.codeHighlightCode) return;
+    const code = els.codeEditor.value;
+    const display = code.endsWith('\n') ? `${code} ` : code;
+    if (window.hljs) {
+      try {
+        els.codeHighlightCode.innerHTML = window.hljs.highlight(display, {
+          language: 'cpp',
+          ignoreIllegals: true,
+        }).value;
+      } catch {
+        els.codeHighlightCode.textContent = display;
+      }
+    } else {
+      els.codeHighlightCode.textContent = display;
+    }
+    syncCodeEditorScroll();
+  }
+
+  function scheduleEditorHighlight() {
+    clearTimeout(state.editorHighlightTimer);
+    state.editorHighlightTimer = setTimeout(refreshEditorHighlight, 45);
   }
 
   function resetCodeEditor(code) {
@@ -1642,6 +1677,7 @@
     els.editCodeBtn.setAttribute('aria-pressed', 'false');
     els.resetCodeBtn.hidden = true;
     updateCodeLineNumbers();
+    refreshEditorHighlight();
   }
 
   function startCodeEdit() {
@@ -1655,6 +1691,7 @@
     els.editCodeBtn.setAttribute('aria-pressed', 'true');
     els.resetCodeBtn.hidden = false;
     updateCodeLineNumbers();
+    refreshEditorHighlight();
     els.codeEditor.focus();
   }
 
@@ -1676,6 +1713,7 @@
     state.currentCode = state.originalCode;
     els.codeEditor.value = state.originalCode;
     updateCodeLineNumbers();
+    refreshEditorHighlight();
     highlightSolutionCode(state.originalCode);
     showToast('Изменения сброшены');
   }
@@ -1683,6 +1721,7 @@
   function onCodeEditorInput() {
     state.currentCode = els.codeEditor.value;
     updateCodeLineNumbers();
+    scheduleEditorHighlight();
   }
 
   function onCodeEditorKeydown(event) {
@@ -2430,9 +2469,7 @@
     els.resetCodeBtn.addEventListener('click', resetCodeEdit);
     els.codeEditor.addEventListener('input', onCodeEditorInput);
     els.codeEditor.addEventListener('keydown', onCodeEditorKeydown);
-    els.codeEditor.addEventListener('scroll', () => {
-      els.codeLineNumbers.scrollTop = els.codeEditor.scrollTop;
-    });
+    els.codeEditor.addEventListener('scroll', syncCodeEditorScroll, { passive: true });
     els.copyExplanationBtn.addEventListener('click', copyExplanation);
     els.downloadBtn.addEventListener('click', downloadSolution);
     els.printBtn.addEventListener('click', printReport);

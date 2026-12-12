@@ -8,11 +8,11 @@
   <title>Решатель задач по C++</title>
   <meta name="description" content="Вставьте условие задачи — получите решение на C++17 с подсветкой кода, объяснением и проверкой компиляции.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <script src="/theme-init.js?v=0.9.8"></script>
+  <script src="/theme-init.js?v=0.10.0"></script>
   <link rel="preload" href="/vendor/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=0.9.8">
-  <script src="/vendor/highlight.min.js?v=0.9.8" defer></script>
-  <script src="/app.js?v=0.9.8" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=0.10.0">
+  <script src="/vendor/highlight.min.js?v=0.10.0" defer></script>
+  <script src="/app.js?v=0.10.0" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#problem">Перейти к полю ввода</a>
@@ -211,7 +211,10 @@
         <pre class="code-scroll" id="solutionPre" tabindex="0" aria-label="Код решения на C++"><code id="solutionCode" class="hljs language-cpp"></code></pre>
         <div class="code-editor" id="codeEditorWrap" hidden>
           <pre class="code-line-numbers" id="codeLineNumbers" aria-hidden="true">1</pre>
-          <textarea id="codeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Редактор кода"></textarea>
+          <div class="code-editor-input">
+            <pre class="code-highlight" id="codeHighlight" aria-hidden="true"><code id="codeHighlightCode" class="hljs language-cpp"></code></pre>
+            <textarea id="codeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Редактор кода"></textarea>
+          </div>
         </div>
       </figure>
 
