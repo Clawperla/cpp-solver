@@ -554,6 +554,10 @@
     }
   }
 
+  function applyOnboardingTone() {
+    document.documentElement.dataset.skillLevel = state.onboarding.skillLevel;
+  }
+
   function closeSkillDialog() {
     if (typeof els.skillDialog.close === 'function' && els.skillDialog.open) els.skillDialog.close();
     else els.skillDialog.removeAttribute('open');
