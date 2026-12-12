@@ -89,6 +89,7 @@
     tour: { active: false, index: 0, target: null, previousFocus: null, renderToken: 0 },
     history: [],
     onboarding: { skillAsked: false, skillLevel: 'unknown', autoTourShown: false },
+    skillDialogMode: 'onboarding',
   };
 
   let els = null;
@@ -433,6 +434,8 @@
       toast: $('#toast'),
       skillDialog: $('#skillDialog'),
       skillSkip: $('#skillSkip'),
+      skillTitle: $('#skillTitle'),
+      skillText: $('#skillText'),
       historyBtn: $('#historyBtn'),
       historyDialog: $('#historyDialog'),
       historyList: $('#historyList'),
@@ -564,8 +567,17 @@
     document.documentElement.classList.remove('dialog-open');
   }
 
-  function showSkillPrompt() {
-    if (!state.config || state.onboarding.skillAsked || els.skillDialog.open) return;
+  function showSkillPrompt(mode = 'onboarding') {
+    if (!state.config || els.skillDialog.open) return;
+    if (mode === 'onboarding' && state.onboarding.skillAsked) return;
+    state.skillDialogMode = mode;
+    if (mode === 'replay') {
+      els.skillTitle.textContent = 'Как провести этот тур?';
+      els.skillText.textContent = 'Можно выбрать другой уровень — текст и техническая глубина тура изменятся. Группа сохранится в браузере.';
+    } else {
+      els.skillTitle.textContent = 'Насколько уверенно вы владеете компьютером?';
+      els.skillText.textContent = 'Выберите ближайший уровень — от него зависит подробность и техническая глубина туториала. Ответ хранится только в браузере и спрашивается один раз.';
+    }
     if (typeof els.skillDialog.showModal === 'function') els.skillDialog.showModal();
     else els.skillDialog.setAttribute('open', '');
     document.documentElement.classList.add('dialog-open');
@@ -580,14 +592,20 @@
   }
 
   function completeSkill(skillLevel) {
+    const replay = state.skillDialogMode === 'replay';
     state.onboarding.skillAsked = true;
     state.onboarding.skillLevel = ['novice', 'basic', 'confident', 'advanced', 'developer', 'expert']
       .includes(skillLevel)
       ? skillLevel
-      : 'unknown';
+      : state.onboarding.skillLevel;
+    state.skillDialogMode = 'onboarding';
     applyOnboardingTone();
     persistOnboarding();
     closeSkillDialog();
+    if (replay) {
+      openTour();
+      return;
+    }
     finishOnboarding();
   }
 
@@ -2127,6 +2145,12 @@
     renderResult(TUTORIAL_DEMO);
   }
 
+  function openTourFromButton() {
+    if (state.tour.active) return;
+    if (els.dialog.open) closeSettings();
+    showSkillPrompt('replay');
+  }
+
   function openTour() {
     if (state.tour.active) return;
     if (els.dialog.open) closeSettings();
@@ -2311,9 +2335,22 @@
     document.querySelectorAll('button[data-skill-level]').forEach((button) => {
       button.addEventListener('click', () => completeSkill(button.dataset.skillLevel));
     });
-    els.skillSkip.addEventListener('click', () => completeSkill('unknown'));
+    els.skillSkip.addEventListener('click', () => {
+      if (state.skillDialogMode === 'replay') {
+        state.skillDialogMode = 'onboarding';
+        closeSkillDialog();
+        openTour();
+        return;
+      }
+      completeSkill('unknown');
+    });
     els.skillDialog.addEventListener('cancel', (event) => {
       event.preventDefault();
+      if (state.skillDialogMode === 'replay') {
+        state.skillDialogMode = 'onboarding';
+        closeSkillDialog();
+        return;
+      }
       completeSkill('unknown');
     });
     els.skillDialog.addEventListener('close', () => {
@@ -2327,7 +2364,7 @@
       document.documentElement.classList.remove('dialog-open');
       els.historyBtn.focus();
     });
-    els.tourBtn.addEventListener('click', openTour);
+    els.tourBtn.addEventListener('click', openTourFromButton);
     els.tourSkip.addEventListener('click', closeTour);
     els.tourPrev.addEventListener('click', () => {
       if (!state.tour.active) return;
