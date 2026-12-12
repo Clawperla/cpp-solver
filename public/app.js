@@ -2189,6 +2189,12 @@
     els.tourProgressFill.style.width = `${((state.tour.index + 1) / steps.length) * 100}%`;
     els.tourPrev.disabled = state.tour.index === 0;
     els.tourNext.textContent = state.tour.index === steps.length - 1 ? 'Готово' : 'Далее';
+    if (!prefersReducedMotion() && typeof els.tourCard.animate === 'function') {
+      els.tourCard.animate(
+        [{ opacity: 0.55 }, { opacity: 1 }],
+        { duration: 170, easing: 'ease-out' },
+      );
+    }
 
     if (!state.tour.target) {
       els.tourLayer.dataset.mode = 'center';
@@ -2205,7 +2211,10 @@
 
     els.tourLayer.dataset.mode = 'target';
     els.tourSpotlight.hidden = false;
-    state.tour.target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'auto' });
+    const targetRect = state.tour.target.getBoundingClientRect();
+    const distance = Math.abs(targetRect.top + targetRect.height / 2 - window.innerHeight / 2);
+    const scrollBehavior = prefersReducedMotion() || distance > 700 ? 'auto' : 'smooth';
+    state.tour.target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: scrollBehavior });
     requestAnimationFrame(() => {
       if (state.tour.active && token === state.tour.renderToken) {
         positionTourSpotlight(state.tour.target);
@@ -2237,8 +2246,9 @@
     const right = Math.min(window.innerWidth - 4, rect.right + pad);
     const bottom = Math.min(window.innerHeight - 4, rect.bottom + pad);
     els.tourSpotlight.hidden = false;
-    els.tourSpotlight.style.left = `${left}px`;
-    els.tourSpotlight.style.top = `${top}px`;
+    els.tourSpotlight.style.left = '0';
+    els.tourSpotlight.style.top = '0';
+    els.tourSpotlight.style.transform = `translate3d(${left}px, ${top}px, 0)`;
     els.tourSpotlight.style.width = `${Math.max(0, right - left)}px`;
     els.tourSpotlight.style.height = `${Math.max(0, bottom - top)}px`;
   }

@@ -3429,12 +3429,16 @@ html.tour-open {
 
 .tour-spotlight {
   position: fixed;
+  left: 0;
+  top: 0;
   z-index: 1001;
   border: 2px solid var(--accent);
   border-radius: var(--radius-md);
   box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.68);
   pointer-events: none;
-  transition: left 0.16s ease, top 0.16s ease, width 0.16s ease, height 0.16s ease;
+  will-change: transform, width, height;
+  contain: layout paint style;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), width 0.18s cubic-bezier(0.22, 1, 0.36, 1), height 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tour-card {
@@ -4058,11 +4062,4 @@ html.tour-open {
     -webkit-backdrop-filter: none;
   }
 
-  .tour-spotlight {
-    transition: none;
-  }
-
-  .tour-card {
-    transition: none;
-  }
 }
