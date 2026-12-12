@@ -2131,6 +2131,8 @@
     if (state.tour.active) return;
     if (els.dialog.open) closeSettings();
     state.tour.active = true;
+    window.addEventListener('scroll', syncTourPosition, { capture: true, passive: true });
+    window.addEventListener('resize', syncTourPosition, { passive: true });
     state.tour.steps = getTourSteps();
     state.tour.index = 0;
     state.tour.previousFocus = document.activeElement && document.activeElement !== document.body
@@ -2146,6 +2148,8 @@
   function closeTour() {
     if (!state.tour.active) return;
     state.tour.active = false;
+    window.removeEventListener('scroll', syncTourPosition, { capture: true });
+    window.removeEventListener('resize', syncTourPosition);
     state.tour.renderToken += 1;
     state.tour.target = null;
     if (els.tourLayer) els.tourLayer.hidden = true;
@@ -2324,8 +2328,6 @@
       els.historyBtn.focus();
     });
     els.tourBtn.addEventListener('click', openTour);
-    window.addEventListener('scroll', syncTourPosition, { capture: true, passive: true });
-    window.addEventListener('resize', syncTourPosition, { passive: true });
     els.tourSkip.addEventListener('click', closeTour);
     els.tourPrev.addEventListener('click', () => {
       if (!state.tour.active) return;
