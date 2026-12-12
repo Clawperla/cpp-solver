@@ -1029,8 +1029,13 @@
 
   async function loadConfig() {
     setServerStatus('checking');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
     try {
-      const response = await fetch('/api/config', { cache: 'no-store' });
+      const response = await fetch('/api/config', {
+        cache: 'no-store',
+        signal: controller.signal,
+      });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const config = await response.json();
       if (!config || !Array.isArray(config.providers) || !config.providers.length) {
@@ -1104,21 +1109,31 @@
       persistSettings();
       updateInputLimit();
       updateKeyUi();
+      els.solveBtn.disabled = false;
+      hideError();
       setServerStatus('ok');
     } catch (error) {
       setServerStatus('error');
       els.solveBtn.disabled = true;
       els.keyStatusText.textContent = 'Сервер недоступен';
       els.setupBar.hidden = true;
+      const timedOut = error?.name === 'AbortError';
       showError(
-        'Не удалось получить настройки с локального сервера. Проверьте, что он запущен, и обновите страницу.',
+        timedOut
+          ? 'Сервер не ответил за 8 секунд. Проверьте, что он запущен, и попробуйте ещё раз.'
+          : 'Не удалось получить настройки с локального сервера. Проверьте, что он запущен, и обновите страницу.',
         {
-          title: 'Сервер не отвечает',
+          title: timedOut ? 'Сервер не ответил' : 'Сервер не отвечает',
           code: 'SERVER_DOWN',
-          actions: [{ label: 'Обновить страницу', onClick: () => window.location.reload() }],
+          actions: [
+            { label: 'Повторить', onClick: () => loadConfig() },
+            { label: 'Обновить страницу', onClick: () => window.location.reload() },
+          ],
         },
       );
       console.error(error);
+    } finally {
+      clearTimeout(timeout);
     }
   }
 
