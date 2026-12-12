@@ -270,6 +270,45 @@
     'Готово': 'Состояние онбординга и настройки остаются в localStorage; сброс — удалить ключи приложения.',
   };
 
+  const CLOUD_STATIC = Boolean(window.__CLOUD_STATIC__);
+
+  const CLOUD_DEVELOPER_NOTES = {
+    'Как пользоваться': 'Облачная сборка — статический SPA на GitHub Pages: без Node-сервера, Ollama и серверных лимитов.',
+    'Условие задачи': 'Prompt собирается в браузере и отправляется напрямую в Pollinations; лимит ввода задан клиентским конфигом.',
+    'Примеры': 'Примеры — статические data-example, без запросов.',
+    'Объяснение': 'Уровень explanationLevel меняет текст prompt, как в полной версии.',
+    'Запуск решения': 'В облаке нет builtin: запрос идёт напрямую в Pollinations; истории и квоты сервера нет.',
+    'Встроенный доступ': 'Pollinations не требует ключа, но задача уходит на внешний публичный сервис.',
+    'История': 'История — localStorage, максимум 30 записей, только в этом браузере.',
+    'Настройки': 'Настройки и стиль — localStorage; ключей и серверных настроек в статической сборке нет.',
+    'Результат': 'Ответ Pollinations парсится в браузере по маркерам и проверяется на int main.',
+    'Редактор': 'Редактор — textarea с номерами строк; правки живут в state.currentCode.',
+    'Копирование': 'Clipboard API с fallback; копируется отредактированный код.',
+    'Скачать .cpp': 'Blob + <a download>; файл создаётся в браузере.',
+    'Печать и PDF': 'Отдельный .print-report и @media print.',
+    'Проверка C++': 'Код уходит напрямую в Judge0 из браузера; это внешний сервис, без локального bubblewrap.',
+    'Копировать объяснение': 'Копируется объяснение отдельно от кода.',
+    'Готово': 'Тур можно открыть снова; полная локальная версия — в GitHub.',
+  };
+
+  const CLOUD_TECH_TOUR_STEPS = [
+    {
+      title: 'Как устроена облачная версия',
+      text: 'Это статическая сборка на GitHub Pages: Node-сервера, Ollama и встроенной модели здесь нет. Браузер сам собирает prompt, отправляет его в Pollinations и парсит ответ. Проверка кода идёт напрямую в Judge0. История и настройки — localStorage. Поэтому в облаке нет builtin-лимитов, очереди и серверной диагностики; всё, что связано с Ollama, доступно только в полной версии на GitHub.',
+      target: null,
+    },
+    {
+      title: 'Данные и внешние сервисы',
+      text: 'Задача и код уходят в Pollinations; при проверке код уходит в Judge0. Это публичные внешние сервисы, поэтому не отправляйте секретные задачи. В облачной сборке нет ключей и серверных квот; лимиты задаёт сам Pollinations. История остаётся в localStorage. Для приватности и офлайна используйте полную версию с Ollama и локальным g++.',
+      target: '#keyStatus',
+    },
+    {
+      title: 'Отладка в статике',
+      text: 'Ctrl+Enter — решить; Esc — закрыть тур или диалог; Tab в редакторе — 4 пробела. Сеть: DevTools → Network, запросы к text.pollinations.ai и ce.judge0.com. Ошибки CORS/429 приходят от внешних сервисов. Полная версия дополнительно даёт /api/health, /api/config, builtin-квоты и локальный компилятор.',
+      target: '#problem',
+    },
+  ];
+
   const TECH_TOUR_STEPS = [
     {
       title: 'Под капотом',
@@ -298,7 +337,8 @@
   function getTourSteps() {
     const skill = state.onboarding.skillLevel;
     if (!['advanced', 'developer', 'expert'].includes(skill)) return TOUR_STEPS;
-    return [...TOUR_STEPS.slice(0, -1), ...TECH_TOUR_STEPS, TOUR_STEPS[TOUR_STEPS.length - 1]];
+    const technical = CLOUD_STATIC ? CLOUD_TECH_TOUR_STEPS : TECH_TOUR_STEPS;
+    return [...TOUR_STEPS.slice(0, -1), ...technical, TOUR_STEPS[TOUR_STEPS.length - 1]];
   }
 
   function cacheElements() {
@@ -552,7 +592,8 @@
     if (family === 'beginner') return step.beginnerText || step.text;
     if (family === 'power') return step.powerText || step.text;
     if (family === 'developer') {
-      return [step.powerText || step.text, DEVELOPER_NOTES[step.title]].filter(Boolean).join(' ');
+      const notes = CLOUD_STATIC ? CLOUD_DEVELOPER_NOTES : DEVELOPER_NOTES;
+      return [step.powerText || step.text, notes[step.title]].filter(Boolean).join(' ');
     }
     return step.text;
   }
