@@ -88,7 +88,7 @@
     compileSeq: 0,
     tour: { active: false, index: 0, target: null, previousFocus: null, renderToken: 0 },
     history: [],
-    onboarding: { ageAsked: false, ageGroup: 'unknown', skillAsked: false, skillLevel: 'unknown', autoTourShown: false },
+    onboarding: { skillAsked: false, skillLevel: 'unknown', autoTourShown: false },
   };
 
   let els = null;
@@ -139,153 +139,167 @@
     {
       title: 'Как пользоваться',
       text: 'Короткий тур по сайту: условие, примеры, объяснение, запуск решения, доступ, история и настройки. Можно пропустить и вернуться позже.',
-      childText: 'Привет! Я покажу, куда нажимать, чтобы решить задачу. Если устанешь — нажми «Пропустить».',
-      adultText: 'Краткий обзор: ввод условия, уровни объяснения, запуск, доступ к модели, история, настройки и проверка кода.',
-      seniorText: 'Не спешите. Я покажу основные элементы по порядку. Тур можно пропустить и открыть снова.',
-      noviceText: 'Сейчас я покажу по шагам. Ничего устанавливать не нужно. Если устали — нажмите «Пропустить».',
-      advancedText: 'Обзор интерфейса: ввод, шаблоны, уровни объяснения, провайдер, история, настройки и проверка.',
+      beginnerText: 'Сейчас я покажу по шагам. Ничего устанавливать не нужно. Если устали — нажмите «Пропустить».',
+      powerText: 'Обзор интерфейса: ввод, шаблоны, уровни объяснения, провайдер, история, настройки и проверка.',
       target: null,
     },
     {
       title: 'Условие задачи',
       text: 'Вставьте условие целиком: формат ввода, формат вывода и ограничения. Чем точнее текст, тем лучше результат.',
-      childText: 'Сюда вставь условие задачи. Если есть пример ввода и вывода — тоже вставь.',
-      adultText: 'Условие принимается целиком, включая формат ввода/вывода и ограничения.',
-      seniorText: 'Скопируйте условие задачи в это большое поле. Формат ввода и вывода можно вставить целиком.',
-      noviceText: 'Это поле для текста задачи. Нажмите на него, вставьте условие и при необходимости пример ввода и вывода.',
-      advancedText: 'Условие передаётся целиком; формат ввода/вывода и ограничения улучшают результат.',
+      beginnerText: 'Это поле для текста задачи. Нажмите на него, вставьте условие и при необходимости пример ввода и вывода.',
+      powerText: 'Условие передаётся целиком; формат ввода/вывода и ограничения улучшают результат.',
       target: '#problem',
     },
     {
       title: 'Примеры',
       text: 'Готовые примеры подставляют условие одним нажатием. Удобно, чтобы быстро проверить интерфейс.',
-      childText: 'Эти кнопки подставляют готовые примеры. Попробуй одну.',
-      adultText: 'Примеры подставляют шаблонные условия для быстрой проверки.',
-      seniorText: 'Кнопки с примерами подставят готовое условие. Это безопасно.',
-      noviceText: 'Это готовые примеры. Нажмите на любую кнопку — условие появится само.',
-      advancedText: 'Шаблоны подставляют примеры; удобно для быстрой проверки интерфейса.',
+      beginnerText: 'Это готовые примеры. Нажмите на любую кнопку — условие появится само.',
+      powerText: 'Шаблоны подставляют примеры; удобно для быстрой проверки интерфейса.',
       target: '.examples',
     },
     {
       title: 'Объяснение',
       text: 'Выберите, насколько подробно объяснять решение: кратко, подробно или по строкам.',
-      childText: 'Здесь выбирается, как подробно объяснять решение.',
-      adultText: 'Уровень детализации объяснения.',
-      seniorText: 'Выберите подробность объяснения. Для начала подойдёт «Подробно».',
-      noviceText: 'Здесь выберите, как объяснять. Для первого раза лучше «Подробно».',
-      advancedText: 'Уровень детализации влияет на промпт объяснения.',
+      beginnerText: 'Здесь выберите, как объяснять. Для первого раза лучше «Подробно».',
+      powerText: 'Уровень детализации влияет на промпт объяснения.',
       target: '.level-picker',
     },
     {
       title: 'Запуск решения',
       text: 'Нажмите «Решить задачу». Первый ответ может занять 20–40 секунд: локальная модель загружается в память.',
-      childText: 'Нажми «Решить задачу». Первый ответ может идти 20–40 секунд.',
-      adultText: 'Локальная модель загружается при первом запросе; в облачном режиме время зависит от провайдера.',
-      seniorText: 'Нажмите «Решить задачу». Первый ответ может идти 20–40 секунд — это нормально.',
-      noviceText: 'Нажмите эту кнопку. Ответ может идти до минуты — подождите, страницу закрывать не нужно.',
-      advancedText: 'Запрос уходит в локальную Ollama или облачный провайдер; первый вызов грузит модель.',
+      beginnerText: 'Нажмите эту кнопку. Ответ может идти до минуты — подождите, страницу закрывать не нужно.',
+      powerText: 'Запрос уходит в локальную Ollama или облачный провайдер; первый вызов грузит модель.',
       target: '#solveBtn',
     },
     {
       title: 'Встроенный доступ',
       text: 'Ключ не нужен, если доступна локальная модель. Если она не запущена, откройте настройки и добавьте свой API-ключ.',
-      childText: 'Если написано «Встроенный доступ», ключ не нужен.',
-      adultText: 'Встроенный доступ не требует ключа; иначе выберите провайдера в настройках.',
-      seniorText: 'Если доступна локальная модель, ключ не нужен. Иначе ключ добавляется в настройках.',
-      noviceText: 'Если написано «Встроенный доступ», ключ не нужен. Если попросит ключ — позовите взрослого или преподавателя.',
-      advancedText: 'Ключ нужен только для внешнего провайдера; локальная модель работает без ключа.',
+      beginnerText: 'Если написано «Встроенный доступ», ключ не нужен. Если попросит ключ — позовите взрослого или преподавателя.',
+      powerText: 'Ключ нужен только для внешнего провайдера; локальная модель работает без ключа.',
       target: '#keyStatus',
     },
     {
       title: 'История',
       text: 'Здесь сохраняются последние решения. Нажмите на запись, чтобы вернуть задачу и код. История остаётся только в этом браузере.',
-      childText: 'История сохраняет решённые задачи. Можно вернуться к ним.',
-      adultText: 'История локальна: последние 30 решений.',
-      seniorText: 'История хранится в этом браузере: последние 30 задач.',
-      noviceText: 'Кнопка «История» покажет прошлые задачи. Нажмите на запись, чтобы вернуть код.',
-      advancedText: 'История — localStorage, последние 30 записей.',
+      beginnerText: 'Кнопка «История» покажет прошлые задачи. Нажмите на запись, чтобы вернуть код.',
+      powerText: 'История — localStorage, последние 30 записей.',
       target: '#historyBtn',
     },
     {
       title: 'Настройки',
       text: 'Здесь выбираются провайдер, ключ, стиль сайта и тема. Для встроенной модели ключ не требуется.',
-      childText: 'В настройках можно поменять оформление и добавить ключ, если попросит взрослый.',
-      adultText: 'Провайдер, ключ, стиль и тема.',
-      seniorText: 'В настройках меняются стиль, тема и провайдер. Оформление можно вернуть.',
-      noviceText: 'В настройках можно поменять оформление и тему. Ничего не сломается.',
-      advancedText: 'Провайдер, ключ, стиль, тема; настройки сохраняются локально.',
+      beginnerText: 'В настройках можно поменять оформление и тему. Ничего не сломается.',
+      powerText: 'Провайдер, ключ, стиль, тема; настройки сохраняются локально.',
       target: '#openSettings',
     },
     {
       title: 'Результат',
       text: 'После ответа появятся код, объяснение, копирование и проверка C++. Кнопка «Проверить» компилирует решение на сервере.',
-      childText: 'После ответа код можно скопировать, скачать или проверить. Его также можно редактировать.',
-      adultText: 'Код можно редактировать, копировать, скачать, распечатать и проверить.',
-      seniorText: 'После ответа код можно скопировать или проверить. Кнопка «Редактировать» открывает редактор.',
-      noviceText: 'После ответа появится код. Его можно скопировать, скачать или проверить; для правок нажмите «Редактировать».',
-      advancedText: 'Результат: подсветка, редактор с номерами строк, экспорт, печать и проверка.',
+      beginnerText: 'После ответа появится код. Его можно скопировать, скачать или проверить; для правок нажмите «Редактировать».',
+      powerText: 'Результат: подсветка, редактор с номерами строк, экспорт, печать и проверка.',
       prepare: ensureTourDemo,
       target: () => (!els || els.resultSection.hidden ? null : document.querySelector('.result-head')),
     },
     {
       title: 'Редактор',
       text: 'Кнопка «Редактировать» открывает код в мини-редакторе. В нём есть номера строк, Tab-отступы и кнопка «Сбросить».',
-      childText: 'Нажми «Редактировать», чтобы поменять код. Потом нажми «Готово».',
-      noviceText: 'Нажмите «Редактировать» — код станет обычным текстом, его можно исправить. Кнопка «Готово» сохранит правку, «Сбросить» вернёт исходный код.',
-      advancedText: 'Редактор — textarea с номерами строк и Tab; правки уходят в copy/download/print/compile.',
+      beginnerText: 'Нажмите «Редактировать» — код станет обычным текстом, его можно исправить. Кнопка «Готово» сохранит правку, «Сбросить» вернёт исходный код.',
+      powerText: 'Редактор — textarea с номерами строк и Tab; правки уходят в copy/download/print/compile.',
       target: '#editCodeBtn',
     },
     {
       title: 'Копирование',
       text: 'Кнопка «Скопировать код» кладёт текущий код в буфер обмена — уже с вашими правками.',
-      childText: 'Эта кнопка копирует код. Потом его можно вставить в другую программу.',
-      noviceText: 'Нажмите «Скопировать код». Код попадёт в буфер обмена, и его можно вставить в редактор или отправить преподавателю.',
-      advancedText: 'Clipboard API или fallback execCommand; копируется state.currentCode.',
+      beginnerText: 'Нажмите «Скопировать код». Код попадёт в буфер обмена, и его можно вставить в редактор или отправить преподавателю.',
+      powerText: 'Clipboard API или fallback execCommand; копируется state.currentCode.',
       target: '#copyBtn',
     },
     {
       title: 'Скачать .cpp',
       text: 'Кнопка «Скачать .cpp» сохраняет текущий код отдельным файлом на компьютер.',
-      childText: 'Эта кнопка скачивает код файлом. Его можно открыть потом.',
-      noviceText: 'Нажмите «Скачать .cpp» — на компьютер сохранится файл с кодом. Его можно открыть в блокноте или среде разработки.',
-      advancedText: 'Blob + <a download>; имя файла содержит дату и время.',
+      beginnerText: 'Нажмите «Скачать .cpp» — на компьютер сохранится файл с кодом. Его можно открыть в блокноте или среде разработки.',
+      powerText: 'Blob + <a download>; имя файла содержит дату и время.',
       target: '#downloadBtn',
     },
     {
       title: 'Печать и PDF',
       text: 'Кнопка «Печать / PDF» открывает печать отчёта: условие, код и объяснение. В диалоге можно выбрать «Сохранить как PDF».',
-      childText: 'Эта кнопка открывает печать. Взрослый поможет сохранить PDF.',
-      noviceText: 'Нажмите «Печать / PDF». Откроется окно печати; там можно распечатать или выбрать «Сохранить как PDF».',
-      advancedText: 'Печатный отчёт собирается отдельно; @media print скрывает интерфейс.',
+      beginnerText: 'Нажмите «Печать / PDF». Откроется окно печати; там можно распечатать или выбрать «Сохранить как PDF».',
+      powerText: 'Печатный отчёт собирается отдельно; @media print скрывает интерфейс.',
       target: '#printBtn',
     },
     {
       title: 'Проверка C++',
       text: 'Кнопка «Проверить» компилирует текущий код и запускает его с тестовым вводом. Результат появится под кодом.',
-      childText: 'Эта кнопка проверяет код. Если есть ошибка, появится подсказка.',
-      noviceText: 'Нажмите «Проверить» — программа попробует собрать и запустить код. Ошибки появятся внизу; их можно исправить в редакторе.',
-      advancedText: 'Компиляция g++/Judge0, stdin, stdout/stderr, лимиты времени и вывода.',
+      beginnerText: 'Нажмите «Проверить» — программа попробует собрать и запустить код. Ошибки появятся внизу; их можно исправить в редакторе.',
+      powerText: 'Компиляция g++/Judge0, stdin, stdout/stderr, лимиты времени и вывода.',
       target: '#checkBtn',
     },
     {
       title: 'Копировать объяснение',
       text: 'Маленькая кнопка «Копировать» рядом с объяснением копирует только текст объяснения — без кода.',
-      childText: 'Эта кнопка копирует объяснение, если нужно отправить его отдельно.',
-      noviceText: 'Кнопка «Копировать» у заголовка объяснения копирует только объяснение, без кода.',
-      advancedText: 'Копирует state.currentExplanation отдельно от кода.',
+      beginnerText: 'Кнопка «Копировать» у заголовка объяснения копирует только объяснение, без кода.',
+      powerText: 'Копирует state.currentExplanation отдельно от кода.',
       target: '#copyExplanationBtn',
     },
     {
       title: 'Готово',
       text: 'Тур закончен. Его можно открыть снова кнопкой «Туториал» в шапке сайта.',
-      childText: 'Готово! Если захочешь повторить — нажми «Туториал» в шапке.',
-      adultText: 'Повторный запуск — кнопка «Туториал» в шапке.',
-      seniorText: 'Готово. Тур можно открыть снова кнопкой «Туториал».',
-      noviceText: 'Готово! Если что-то забыли — нажмите «Туториал» в шапке.',
-      advancedText: 'Повторный тур — «Туториал»; настройки сохраняются.',
+      beginnerText: 'Готово! Если что-то забыли — нажмите «Туториал» в шапке.',
+      powerText: 'Повторный тур — «Туториал»; настройки сохраняются.',
       target: null,
     },
   ];;
+
+  const DEVELOPER_NOTES = {
+    'Как пользоваться': 'Технически это SPA без фреймворка: ванильный JS, localStorage и Node-сервер; сборки нет.',
+    'Условие задачи': 'Условие уходит в system/user prompt целиком; лимит ввода и explanationLevel задаются конфигом.',
+    'Примеры': 'Примеры — статические data-example, без запросов к API.',
+    'Объяснение': 'Уровень explanationLevel меняет инструкции в prompt: brief/detailed/lines.',
+    'Запуск решения': 'builtin — локальная Ollama по OpenAI-совместимому /v1; облако — провайдер из настроек; лимиты и очередь живут в памяти сервера.',
+    'Встроенный доступ': 'Ключ хранится в localStorage или в .env на сервере; логи не содержат ключей и тел задач.',
+    'История': 'История — localStorage, ключ cpp.solve.history.v1, максимум 30 записей; на сервер не уходит.',
+    'Настройки': 'Настройки — localStorage; provider/model/keys/style/theme; секреты не логируются.',
+    'Результат': 'Ответ парсится по маркерам <<<CODE>>>/<<<EXPLANATION>>>/<<<END>>> и проверяется на наличие int main.',
+    'Редактор': 'Редактор — textarea с номерами строк; state.currentCode используется copy/download/print/compile.',
+    'Копирование': 'Clipboard API с fallback на execCommand; копируется текущее состояние после правок.',
+    'Скачать .cpp': 'Blob + <a download>; имя файла с UTC-датой; без сервера.',
+    'Печать и PDF': 'Печать собирает отдельный .print-report и скрывает интерфейс через @media print.',
+    'Проверка C++': 'Linux: g++ + bubblewrap; Windows: нативный g++; без локального компилятора — Judge0. Проверка асинхронная, stdout/stderr и exit code.',
+    'Копировать объяснение': 'Копируется state.currentExplanation отдельно от кода.',
+    'Готово': 'Состояние онбординга и настройки остаются в localStorage; сброс — удалить ключи приложения.',
+  };
+
+  const TECH_TOUR_STEPS = [
+    {
+      title: 'Под капотом',
+      text: 'Если вы уже в IT: это Node-сервер + ванильный frontend без сборки. Браузер делает fetch в /api/solve; сервер выбирает builtin (Ollama), облачного провайдера или Pollinations, собирает prompt, парсит маркеры и возвращает JSON. Компиляция: Linux — g++ в bubblewrap, Windows — нативный g++ без bubblewrap, иначе Judge0. История и настройки — localStorage, серверная очередь и квоты — в памяти процесса. Никакого дообучения модели на ваших задачах нет: это обычный inference.',
+      target: null,
+    },
+    {
+      title: 'Данные, режимы и лимиты',
+      text: 'Куда уходит задача: builtin — только localhost; Gemini/OpenRouter/Groq — на выбранный API; Pollinations — публичный внешний сервис; Judge0 — только код при проверке. В логах нет тел задач и ключей. Лимиты builtin: 300 запросов в день суммарно, 25 в день и 10 в час на браузер, пауза 5 секунд, очередь 3. Для офлайна нужны Ollama + модель и локальный g++. Pollinations можно отключить через POLLINATIONS_ENABLED=0.',
+      target: '#keyStatus',
+    },
+    {
+      title: 'Отладка и клавиатура',
+      text: 'Ctrl+Enter — решить; Esc — закрыть тур, диалог или вернуться из задачи. В редакторе Tab добавляет 4 пробела, «Сбросить» возвращает исходный ответ модели. При проверке смотрите stdout, stderr и код выхода; на Windows нет полноценной песочницы, поэтому не запускайте недоверенный код. Для диагностики есть /api/health и /api/config, состояние — в «О системе».',
+      target: '#problem',
+    },
+  ];
+
+  function onboardingFamily(skill) {
+    if (skill === 'novice' || skill === 'basic') return 'beginner';
+    if (skill === 'advanced') return 'power';
+    if (skill === 'developer' || skill === 'expert') return 'developer';
+    return 'confident';
+  }
+
+  function getTourSteps() {
+    const skill = state.onboarding.skillLevel;
+    if (!['advanced', 'developer', 'expert'].includes(skill)) return TOUR_STEPS;
+    return [...TOUR_STEPS.slice(0, -1), ...TECH_TOUR_STEPS, TOUR_STEPS[TOUR_STEPS.length - 1]];
+  }
 
   function cacheElements() {
     els = {
@@ -377,8 +391,6 @@
       saveSettings: $('#saveSettings'),
       footerSettings: $('#footerSettings'),
       toast: $('#toast'),
-      ageDialog: $('#ageDialog'),
-      ageSkip: $('#ageSkip'),
       skillDialog: $('#skillDialog'),
       skillSkip: $('#skillSkip'),
       historyBtn: $('#historyBtn'),
@@ -483,13 +495,9 @@
       if (!raw) return;
       const data = JSON.parse(raw);
       if (!data || typeof data !== 'object') return;
-      if (data.ageAsked === true) state.onboarding.ageAsked = true;
       if (data.autoTourShown === true) state.onboarding.autoTourShown = true;
-      if (['child', 'teen', 'young', 'adult', 'middle', 'senior', 'unknown'].includes(data.ageGroup)) {
-        state.onboarding.ageGroup = data.ageGroup;
-      }
       if (data.skillAsked === true) state.onboarding.skillAsked = true;
-      if (['novice', 'confident', 'advanced', 'unknown'].includes(data.skillLevel)) {
+      if (['novice', 'basic', 'confident', 'advanced', 'developer', 'expert', 'unknown'].includes(data.skillLevel)) {
         state.onboarding.skillLevel = data.skillLevel;
       }
       applyOnboardingTone();
@@ -506,25 +514,6 @@
     }
   }
 
-  function closeAgeDialog() {
-    if (typeof els.ageDialog.close === 'function' && els.ageDialog.open) els.ageDialog.close();
-    else els.ageDialog.removeAttribute('open');
-    document.documentElement.classList.remove('dialog-open');
-  }
-
-  function showAgePrompt() {
-    if (!state.config || state.onboarding.ageAsked || els.ageDialog.open) return;
-    if (typeof els.ageDialog.showModal === 'function') els.ageDialog.showModal();
-    else els.ageDialog.setAttribute('open', '');
-    document.documentElement.classList.add('dialog-open');
-    setTimeout(() => document.querySelector('button[data-age-group="teen"]')?.focus(), 50);
-  }
-
-  function applyOnboardingTone() {
-    document.documentElement.dataset.ageGroup = state.onboarding.ageGroup;
-    document.documentElement.dataset.skillLevel = state.onboarding.skillLevel;
-  }
-
   function closeSkillDialog() {
     if (typeof els.skillDialog.close === 'function' && els.skillDialog.open) els.skillDialog.close();
     else els.skillDialog.removeAttribute('open');
@@ -533,10 +522,6 @@
 
   function showSkillPrompt() {
     if (!state.config || state.onboarding.skillAsked || els.skillDialog.open) return;
-    if (!state.onboarding.ageAsked) {
-      showAgePrompt();
-      return;
-    }
     if (typeof els.skillDialog.showModal === 'function') els.skillDialog.showModal();
     else els.skillDialog.setAttribute('open', '');
     document.documentElement.classList.add('dialog-open');
@@ -550,51 +535,30 @@
     setTimeout(openTour, 220);
   }
 
-  function completeAge(ageGroup) {
-    state.onboarding.ageAsked = true;
-    state.onboarding.ageGroup = ['child', 'teen', 'young', 'adult', 'middle', 'senior'].includes(ageGroup)
-      ? ageGroup
-      : 'unknown';
-    applyOnboardingTone();
-    persistOnboarding();
-    closeAgeDialog();
-    if (!state.onboarding.skillAsked) setTimeout(showSkillPrompt, 220);
-    else finishOnboarding();
-  }
-
   function completeSkill(skillLevel) {
     state.onboarding.skillAsked = true;
-    state.onboarding.skillLevel = ['novice', 'confident', 'advanced'].includes(skillLevel)
+    state.onboarding.skillLevel = ['novice', 'basic', 'confident', 'advanced', 'developer', 'expert']
+      .includes(skillLevel)
       ? skillLevel
       : 'unknown';
     applyOnboardingTone();
     persistOnboarding();
     closeSkillDialog();
-    if (!state.onboarding.ageAsked) {
-      setTimeout(showAgePrompt, 220);
-      return;
-    }
     finishOnboarding();
   }
 
   function tourStepText(step) {
-    const skill = state.onboarding.skillLevel;
-    if (skill === 'novice' && step.noviceText) return step.noviceText;
-    if (skill === 'advanced' && step.advancedText) return step.advancedText;
-
-    const group = state.onboarding.ageGroup;
-    if (group === 'child' && step.childText) return step.childText;
-    if (group === 'senior' && step.seniorText) return step.seniorText;
-    if ((group === 'adult' || group === 'middle') && step.adultText) return step.adultText;
+    const family = onboardingFamily(state.onboarding.skillLevel);
+    if (family === 'beginner') return step.beginnerText || step.text;
+    if (family === 'power') return step.powerText || step.text;
+    if (family === 'developer') {
+      return [step.powerText || step.text, DEVELOPER_NOTES[step.title]].filter(Boolean).join(' ');
+    }
     return step.text;
   }
 
   function maybeShowOnboarding() {
     if (!state.config) return;
-    if (!state.onboarding.ageAsked) {
-      setTimeout(showAgePrompt, 300);
-      return;
-    }
     if (!state.onboarding.skillAsked) {
       setTimeout(showSkillPrompt, 300);
       return;
@@ -2107,6 +2071,7 @@
     if (state.tour.active) return;
     if (els.dialog.open) closeSettings();
     state.tour.active = true;
+    state.tour.steps = getTourSteps();
     state.tour.index = 0;
     state.tour.previousFocus = document.activeElement && document.activeElement !== document.body
       ? document.activeElement
@@ -2139,7 +2104,8 @@
 
   function renderTourStep() {
     if (!state.tour.active) return;
-    const step = TOUR_STEPS[state.tour.index];
+    const steps = state.tour.steps || TOUR_STEPS;
+    const step = steps[state.tour.index];
     if (!step) return;
     if (typeof step.prepare === 'function') step.prepare();
     const token = ++state.tour.renderToken;
@@ -2152,10 +2118,10 @@
 
     els.tourTitle.textContent = step.title;
     els.tourText.textContent = tourStepText(step);
-    els.tourStepLabel.textContent = `${state.tour.index + 1} / ${TOUR_STEPS.length}`;
-    els.tourProgressFill.style.width = `${((state.tour.index + 1) / TOUR_STEPS.length) * 100}%`;
+    els.tourStepLabel.textContent = `${state.tour.index + 1} / ${steps.length}`;
+    els.tourProgressFill.style.width = `${((state.tour.index + 1) / steps.length) * 100}%`;
     els.tourPrev.disabled = state.tour.index === 0;
-    els.tourNext.textContent = state.tour.index === TOUR_STEPS.length - 1 ? 'Готово' : 'Далее';
+    els.tourNext.textContent = state.tour.index === steps.length - 1 ? 'Готово' : 'Далее';
 
     if (!state.tour.target) {
       els.tourLayer.dataset.mode = 'center';
@@ -2261,24 +2227,13 @@
   }
 
   function bindEvents() {
-    document.querySelectorAll('button[data-age-group]').forEach((button) => {
-      button.addEventListener('click', () => completeAge(button.dataset.ageGroup));
-    });
     document.querySelectorAll('button[data-skill-level]').forEach((button) => {
       button.addEventListener('click', () => completeSkill(button.dataset.skillLevel));
     });
-    els.ageSkip.addEventListener('click', () => completeAge('unknown'));
     els.skillSkip.addEventListener('click', () => completeSkill('unknown'));
-    els.ageDialog.addEventListener('cancel', (event) => {
-      event.preventDefault();
-      completeAge('unknown');
-    });
     els.skillDialog.addEventListener('cancel', (event) => {
       event.preventDefault();
       completeSkill('unknown');
-    });
-    els.ageDialog.addEventListener('close', () => {
-      document.documentElement.classList.remove('dialog-open');
     });
     els.skillDialog.addEventListener('close', () => {
       document.documentElement.classList.remove('dialog-open');
@@ -2304,7 +2259,8 @@
     });
     els.tourNext.addEventListener('click', () => {
       if (!state.tour.active) return;
-      if (state.tour.index >= TOUR_STEPS.length - 1) {
+      const steps = state.tour.steps || TOUR_STEPS;
+      if (state.tour.index >= steps.length - 1) {
         closeTour();
       } else {
         state.tour.index += 1;
