@@ -181,6 +181,14 @@
       target: '#keyStatus',
     },
     {
+      title: 'Куда уходит задача',
+      text: 'Важно: локальная модель обрабатывает условие на этом компьютере. Если выбран Pollinations или другой облачный API, условие уходит в интернет. Проверка кода идёт в Judge0, если нет локального компилятора. Не вводите пароли и секретные данные.',
+      beginnerText: 'Запомните: локальная модель оставляет задачу на компьютере, а Pollinations и другие онлайн-сервисы получают её по интернету. Не пишите сюда пароли.',
+      powerText: 'Куда уходят данные, зависит от выбора: локальная модель — на этом компьютере, облачный провайдер — на его сервер, Pollinations — в публичный внешний сервис. Judge0 получает код только при внешней проверке. Секреты в условие не вставляйте.',
+      cloudText: 'В облачной версии условие задачи всегда отправляется в Pollinations, а код при проверке — в Judge0. Это публичные внешние сервисы; не вводите пароли и секретные данные.',
+      target: '#privacyBanner',
+    },
+    {
       title: 'История',
       text: 'Здесь сохраняются последние решения. Нажмите на запись, чтобы вернуть задачу и код. История остаётся только в этом браузере.',
       beginnerText: 'Кнопка «История» покажет прошлые задачи. Нажмите на запись, чтобы вернуть код.',
@@ -193,6 +201,14 @@
       beginnerText: 'В настройках можно поменять оформление и тему. Ничего не сломается.',
       powerText: 'Провайдер, ключ, стиль, тема; настройки сохраняются локально.',
       target: '#openSettings',
+    },
+    {
+      title: 'Демо-режим',
+      text: 'Кнопка «Демо» показывает заранее подготовленный пример и не вызывает модель. Это не решение произвольной задачи: набор примеров ограничен, квота не расходуется, результат помечен как демо.',
+      beginnerText: '«Демо» — это готовый пример для знакомства с сайтом. Он не решает любую задачу и не вызывает модель.',
+      powerText: 'Демо-режим отдаёт подготовленные примеры (сумма, палиндром, НОД) без обращения к модели и без квоты. Произвольные условия он не решает; результат помечается как демо.',
+      cloudText: 'В облачной версии «Демо» — подготовленный пример. Оно не обращается к Pollinations, не тратит внешний запрос и не решает произвольное условие.',
+      target: '#footerDemo',
     },
     {
       title: 'Результат',
@@ -269,6 +285,8 @@
     'Печать и PDF': 'Для печати собирается отдельный отчёт, а интерфейс на печать не попадает.',
     'Проверка C++': 'На Linux проверка идёт в изолированной среде; на Windows используется локальный компилятор без такой изоляции; если его нет — внешний Judge0.',
     'Копировать объяснение': 'Объяснение копируется отдельно от кода.',
+    'Куда уходит задача': 'Провайдер и компилятор определяют маршрут данных: localhost, облачный API, Pollinations или Judge0. Ключи и тексты задач не пишутся в логи.',
+    'Демо-режим': 'Демо — статический подготовленный ответ, не вызов модели; набор примеров ограничен и не подходит для проверки произвольных задач.',
     'Готово': 'Настройки и пройденный онбординг остаются в браузере.',
   };
 
@@ -290,6 +308,8 @@
     'Печать и PDF': 'Для печати собирается отдельный отчёт, интерфейс скрывается.',
     'Проверка C++': 'Код уходит напрямую в Judge0 из браузера; это внешний сервис, без локальной песочницы.',
     'Копировать объяснение': 'Объяснение копируется отдельно от кода.',
+    'Куда уходит задача': 'В облаке условие идёт в Pollinations, код при проверке — в Judge0; локальной модели и серверных квот нет.',
+    'Демо-режим': 'В облаке демо — локальный подготовленный пример, без запроса к Pollinations и без внешнего лимита.',
     'Готово': 'Тур можно открыть снова; полная локальная версия — в GitHub.',
   };
 
@@ -347,6 +367,7 @@
     els = {
       serverStatus: $('#serverStatus'),
       serverStatusText: $('#serverStatusText'),
+      privacyText: $('#privacyText'),
       openSettings: $('#openSettings'),
       problem: $('#problem'),
       charCountWrap: $('#charCountWrap'),
@@ -361,6 +382,7 @@
       setupText: $('#setupText'),
       setupSettingsBtn: $('#setupSettingsBtn'),
       setupDemoBtn: $('#setupDemoBtn'),
+      footerDemo: $('#footerDemo'),
       errorBox: $('#errorBox'),
       loadingSection: $('#loadingSection'),
       loadingStatus: $('#loadingStatus'),
@@ -613,6 +635,7 @@
   }
 
   function tourStepText(step) {
+    if (CLOUD_STATIC && step.cloudText) return step.cloudText;
     const family = onboardingFamily(state.onboarding.skillLevel);
     if (family === 'beginner') return step.beginnerText || step.text;
     if (family === 'power') return step.powerText || step.text;
@@ -860,14 +883,39 @@
     els.serverStatus.classList.remove('is-ok', 'is-error', 'is-checking');
     if (mode === 'ok') {
       els.serverStatus.classList.add('is-ok');
-      els.serverStatusText.textContent = 'сервер на связи';
+      els.serverStatusText.textContent = CLOUD_STATIC ? 'облачная версия' : 'сервер на связи';
     } else if (mode === 'error') {
       els.serverStatus.classList.add('is-error');
-      els.serverStatusText.textContent = 'сервер недоступен';
+      els.serverStatusText.textContent = CLOUD_STATIC ? 'облачная версия недоступна' : 'сервер недоступен';
     } else {
       els.serverStatus.classList.add('is-checking');
-      els.serverStatusText.textContent = 'проверяю сервер';
+      els.serverStatusText.textContent = CLOUD_STATIC ? 'загружаю…' : 'проверяю сервер';
     }
+  }
+
+  function updatePrivacyNotice() {
+    if (!els.privacyText) return;
+    const provider = getProvider();
+    const compile = state.config?.compile;
+    const localModel = provider?.id === 'builtin' && provider.available;
+    let lead;
+    if (CLOUD_STATIC) {
+      lead = 'В облачной версии условие задачи всегда уходит в Pollinations';
+    } else if (localModel) {
+      lead = 'Сейчас выбрана локальная модель: условие остаётся на этом компьютере';
+    } else if (provider?.keyless) {
+      lead = 'Сейчас выбрана Pollinations: условие задачи уходит на внешний сервер';
+    } else if (provider) {
+      lead = `Сейчас выбран внешний API ${provider.short}: условие уходит провайдеру`;
+    } else {
+      lead = 'Условие может уходить внешнему провайдеру';
+    }
+    const compileText = compile?.remote
+      ? 'проверка кода идёт во внешнем Judge0'
+      : compile?.available
+        ? 'проверка кода выполняется локально'
+        : 'проверка кода недоступна';
+    els.privacyText.textContent = `${lead}; ${compileText}. Не вводите пароли и секретные данные.`;
   }
 
   function getProvider(id = state.settings.provider) {
@@ -952,10 +1000,11 @@
     els.setupBar.hidden = ready || state.busy;
     if (!ready) {
       els.setupText.textContent = isBuiltin
-        ? 'Встроенная модель не запущена. Запустите Ollama или добавьте свой ключ.'
-        : 'Для решения задач нужен API-ключ.';
+        ? 'Встроенная модель не запущена. Запустите Ollama, выберите Pollinations или добавьте свой ключ.'
+        : 'Для решения задач выберите провайдера или добавьте API-ключ.';
     }
     els.setupDemoBtn.hidden = !state.config.demoEnabled;
+    updatePrivacyNotice();
     updateInputLimit();
   }
 
@@ -1211,7 +1260,7 @@
           }`
         : `Локальная модель ${provider.defaultModel} не запущена. Запустите Ollama и обновите страницу.`
       : isKeyless
-        ? 'Бесплатный публичный API Pollinations. Ключ не нужен, но задача уходит на внешний сервер. Для приватности используйте локальную модель.'
+        ? 'Бесплатный публичный API Pollinations. Ключ не нужен, но задача уходит на внешний сервер. Провайдер и модель сохраняются в браузере; для приватности используйте локальную модель.'
         : '';
 
     els.apiKey.value = state.draft.keys[provider.id] || '';
@@ -2137,12 +2186,12 @@
 
     els.aboutList.replaceChildren();
     addAboutRow('Версия приложения', state.config?.version || '—');
-    addAboutRow('Сервер', els.serverStatusText.textContent || '—');
+    addAboutRow(CLOUD_STATIC ? 'Страница' : 'Сервер', els.serverStatusText.textContent || '—');
     addAboutRow('Адрес', window.location.host || 'локальный файл');
     addAboutRow('Провайдер', provider?.label || 'не выбран');
     addAboutRow('Модель', state.settings.model || provider?.defaultModel || '—');
     addAboutRow('Встроенный доступ', builtin?.available ? 'доступен' : 'недоступен');
-    addAboutRow('Ollama', lifecycleText);
+    addAboutRow('Ollama', CLOUD_STATIC ? 'не используется (облако)' : lifecycleText);
     addAboutRow('Проверка C++', compile?.available ? `${compile.compiler} + ${compile.sandbox}` : 'недоступна');
     addAboutRow('Запросов на браузер', builtin?.limits?.perClientDaily ?? '—');
     addAboutRow('Запросов всего в день', builtin?.limits?.dailyRequests ?? '—');
@@ -2462,6 +2511,7 @@
     els.footerSettings.addEventListener('click', openSettings);
     els.setupSettingsBtn.addEventListener('click', openSettings);
     els.setupDemoBtn.addEventListener('click', handleDemo);
+    els.footerDemo.addEventListener('click', handleDemo);
     els.demoNoteSettings.addEventListener('click', openSettings);
     els.cancelBtn.addEventListener('click', cancelSolve);
     els.copyBtn.addEventListener('click', copySolution);

@@ -5,14 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f5f4ef">
+  <meta name="application-version" content="0.11.0">
   <title>Решатель задач по C++</title>
   <meta name="description" content="Вставьте условие задачи — получите решение на C++17 с подсветкой кода, объяснением и проверкой компиляции.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <script src="/theme-init.js?v=0.10.0"></script>
+  <script src="/theme-init.js?v=0.11.0"></script>
   <link rel="preload" href="/vendor/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=0.10.0">
-  <script src="/vendor/highlight.min.js?v=0.10.0" defer></script>
-  <script src="/app.js?v=0.10.0" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=0.11.0">
+  <script src="/vendor/highlight.min.js?v=0.11.0" defer></script>
+  <script src="/app.js?v=0.11.0" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#problem">Перейти к полю ввода</a>
@@ -30,7 +31,7 @@
       </a>
 
       <div class="header-actions">
-        <span class="status-pill" id="serverStatus" title="Состояние сервера">
+        <span class="status-pill" id="serverStatus" title="Состояние сервиса">
           <span class="status-dot" aria-hidden="true"></span>
           <span id="serverStatusText">проверяю сервер</span>
         </span>
@@ -51,6 +52,11 @@
       </div>
     </div>
   </header>
+
+  <div class="privacy-banner" id="privacyBanner" role="note">
+    <span class="privacy-icon" aria-hidden="true">!</span>
+    <p><strong>Конфиденциальность.</strong> <span id="privacyText">Локальная модель обрабатывает условие на этом компьютере. Pollinations и другие облачные API получают условие, а Judge0 — код при внешней проверке. Не вводите пароли и секретные данные.</span></p>
+  </div>
 
   <main class="shell">
     <section class="hero">
@@ -80,7 +86,7 @@
 
         <div class="composer-foot">
           <div class="composer-meta">
-            <button class="key-status" id="keyStatus" type="button" title="Настроить API">
+            <button class="key-status" id="keyStatus" type="button" title="Провайдер и данные">
               <span class="status-dot" aria-hidden="true"></span>
               <span id="keyStatusText">Проверяю настройки…</span>
             </button>
@@ -112,7 +118,7 @@
       <div class="setup-bar" id="setupBar" hidden>
         <div class="setup-text">
           <span class="setup-dot" aria-hidden="true"></span>
-          <span id="setupText">Для решения задач нужен API-ключ.</span>
+          <span id="setupText">Загружаю настройки…</span>
         </div>
         <div class="setup-actions">
           <button type="button" class="text-button" id="setupSettingsBtn">Настроить</button>
@@ -196,7 +202,7 @@
 
       <div class="demo-note" id="demoNote" hidden>
         <span class="demo-note-icon" aria-hidden="true">i</span>
-        <span>Демонстрационный пример. Модель не вызывалась. Для реальных задач добавьте API-ключ.</span>
+        <span>Демонстрационный пример. Модель не вызывалась. Реальные задачи идут через выбранного провайдера.</span>
         <button type="button" class="text-button" id="demoNoteSettings">Настроить</button>
       </div>
 
@@ -319,8 +325,8 @@
 
   <footer class="site-footer">
     <div class="shell footer-inner">
-      <p>C++17</p>
-      <p><button type="button" class="footer-link" id="footerSettings">Настройки</button> · <button type="button" class="footer-link" id="aboutBtn">О системе</button> · <a class="footer-link" href="https://github.com/Clawperla/cpp-solver" target="_blank" rel="noopener noreferrer">GitHub ↗</a></p>
+      <p>C++17 · <span class="footer-version">v0.11.0</span></p>
+      <p><button type="button" class="footer-link" id="footerSettings">Настройки</button> · <button type="button" class="footer-link" id="aboutBtn">О системе</button> · <button type="button" class="footer-link" id="footerDemo">Демо</button> · <a class="footer-link" href="https://github.com/Clawperla/cpp-solver" target="_blank" rel="noopener noreferrer">GitHub ↗</a></p>
     </div>
   </footer>
 
@@ -329,7 +335,7 @@
     <div class="tour-spotlight" id="tourSpotlight" hidden></div>
     <section class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourTitle" aria-describedby="tourText">
       <div class="tour-progress">
-        <span id="tourStepLabel">1 / 16</span>
+        <span id="tourStepLabel">1 / 18</span>
         <div class="tour-progress-track" aria-hidden="true"><span id="tourProgressFill"></span></div>
       </div>
       <h2 id="tourTitle" aria-live="polite">Как пользоваться</h2>
@@ -357,7 +363,7 @@
           </svg>
         </button>
       </div>
-      <p class="settings-intro">Сведения о локальном сервере, модели и ограничениях. Данные не отправляются наружу.</p>
+      <p class="settings-intro">Сведения о текущем режиме, модели и ограничениях. Куда уходит задача — зависит от выбранного провайдера.</p>
       <div class="about-list" id="aboutList"></div>
       <div class="settings-actions">
         <span class="field-hint">GPL-3.0-or-later</span>
@@ -448,7 +454,7 @@
         </button>
       </div>
 
-      <p class="settings-intro">Провайдер и доступ. Ключ нужен только для внешнего API и хранится в этом браузере.</p>
+      <p class="settings-intro">Выбор провайдера и доступ. Локальная модель и Pollinations работают без ключа; другим облачным API ключ может понадобиться.</p>
 
       <div class="field">
         <label for="providerSelect">Провайдер</label>
