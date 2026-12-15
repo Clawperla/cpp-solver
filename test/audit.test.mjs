@@ -45,3 +45,16 @@ test('в клиентском коде нет зашитых ключей', () =
   assert.doesNotMatch(client, /AIza[0-9A-Za-z_-]{20,}/);
   assert.doesNotMatch(client, /gsk_[A-Za-z0-9]{20,}/);
 });
+
+
+test('интерактивная презентация синхронизирована и содержит приватность/заметки', () => {
+  const presentation = read('public/presentation.html');
+  const script = read('public/presentation.js');
+  assert.match(presentation, new RegExp(`content="${APP_VERSION}"`));
+  assert.match(presentation, /Slide|slide|Заметки/);
+  assert.match(presentation, /Pollinations/);
+  assert.match(presentation, /Judge0/);
+  assert.match(presentation, /notesPanel/);
+  assert.match(script, /data-arch/);
+  assert.match(script, /notesPanel/);
+});

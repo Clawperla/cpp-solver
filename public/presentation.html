@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="application-version" content="0.12.0">
+  <meta name="description" content="Интерактивная презентация проекта C++ Solver: локальный ИИ-решатель, Pollinations, проверка C++, приватность и база задач.">
+  <title>C++ Solver — интерактивная презентация</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/presentation.css?v=0.12.0">
+  <script src="/vendor/highlight.min.js?v=0.12.0" defer></script>
+  <script src="/presentation.js?v=0.12.0" defer></script>
+</head>
+<body class="deck">
+  <header class="deck-bar">
+    <a class="deck-brand" href="/" aria-label="C++ Solver, открыть сайт">
+      <span class="deck-brand-mark" aria-hidden="true">&lt;/&gt;</span>
+      <span><strong>C++ Solver</strong><small>презентация проекта</small></span>
+    </a>
+    <div class="deck-meta">Дунай Кирилл · <span class="version-tag">v0.12.0</span></div>
+    <div class="deck-controls">
+      <button type="button" class="deck-control" id="notesBtn" aria-controls="notesPanel" aria-expanded="false">Заметки <kbd>N</kbd></button>
+      <button type="button" class="deck-control" id="themeBtn" title="Переключить тему">Тема <kbd>T</kbd></button>
+      <button type="button" class="deck-control" id="fullscreenBtn" title="Полный экран">Экран <kbd>F</kbd></button>
+    </div>
+  </header>
+
+  <main class="deck-stage" id="deckStage" aria-live="polite">
+    <section class="slide slide-title is-active" data-title="C++ Solver" aria-hidden="false">
+      <div class="slide-inner title-grid">
+        <div>
+          <p class="slide-kicker">учебный проект · C++17 · 2026</p>
+          <h1>C++ Solver</h1>
+          <p class="title-lead">Условие задачи → код на C++17 → объяснение → проверка запуском.</p>
+          <p class="title-sub">Локальная модель, бесплатный облачный резерв, мини-IDE и понятная история решений.</p>
+          <div class="title-actions">
+            <a class="ctl ctl-primary" href="/">Открыть сайт →</a>
+            <a class="ctl" href="https://github.com/Clawperla/cpp-solver" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+        </div>
+        <div class="title-card" aria-hidden="true">
+          <div class="mini-terminal">
+            <div class="mini-terminal-bar"><i></i><i></i><i></i><span>solution.cpp</span></div>
+            <pre><code class="language-cpp">#include &lt;iostream&gt;
+
+int main() {
+    long long a, b;
+    if (std::cin &gt;&gt; a &gt;&gt; b)
+        std::cout &lt;&lt; a + b &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+          </div>
+          <div class="title-stat"><strong>18–21</strong><span>шаг туториала</span></div>
+          <div class="title-stat"><strong>6</strong><span>уровней ПК</span></div>
+        </div>
+      </div>
+      <div class="slide-notes" hidden>Привет. Сегодня покажу C++ Solver — учебный инструмент, который превращает условие задачи в программу, объясняет решение и проверяет код. Начну с идеи, затем покажу архитектуру, приватность и ограничения.</div>
+    </section>
+
+    <section class="slide" data-title="Задача" aria-hidden="true">
+      <div class="slide-inner">
+        <p class="slide-kicker">зачем это нужно</p>
+        <h2>Не просто выдать код</h2>
+        <div class="grid-4">
+          <article class="panel-card"><span class="num">01</span><h3>Понять условие</h3><p>Формат ввода, вывода и ограничения передаются целиком.</p></article>
+          <article class="panel-card"><span class="num">02</span><h3>Написать C++17</h3><p>Полная программа с <code>int main</code>, без псевдокода.</p></article>
+          <article class="panel-card"><span class="num">03</span><h3>Объяснить</h3><p>Кратко, подробно или по строкам — под уровень пользователя.</p></article>
+          <article class="panel-card"><span class="num">04</span><h3>Проверить</h3><p>Скомпилировать, запустить и посмотреть stdout, stderr и код выхода.</p></article>
+        </div>
+        <p class="big-quote">Ученик видит не только ответ, но и путь к нему.</p>
+      </div>
+      <div class="slide-notes" hidden>Идея не в том, чтобы «сделать домашку», а в том, чтобы получить полный код, объяснение и возможность запустить проверку. Это делает результат проверяемым.</div>
+    </section>
+
+    <section class="slide" data-title="Возможности" aria-hidden="true">
+      <div class="slide-inner">
+        <p class="slide-kicker">что уже работает</p>
+        <h2>Возможности сайта</h2>
+        <div class="grid-3">
+          <article class="panel-card"><span class="icon">⌂</span><h3>Локальная Ollama</h3><p>Работает без API-ключа; модель не обучается на ваших задачах.</p></article>
+          <article class="panel-card"><span class="icon">≈</span><h3>Pollinations</h3><p>Бесплатный внешний резерв, если локальной модели нет.</p></article>
+          <article class="panel-card"><span class="icon">▶</span><h3>Проверка C++</h3><p>Linux — bubblewrap + g++. Windows — нативный g++. Judge0 — внешний резерв.</p></article>
+          <article class="panel-card"><span class="icon">✎</span><h3>Мини-IDE</h3><p>Подсветка синтаксиса, номера строк, Tab, сброс и проверка правок.</p></article>
+          <article class="panel-card"><span class="icon">↺</span><h3>История</h3><p>Последние 30 решений в localStorage — задача, код и объяснение.</p></article>
+          <article class="panel-card"><span class="icon">⇩</span><h3>Экспорт</h3><p>Скачать .cpp, распечатать PDF-отчёт, скопировать объяснение.</p></article>
+        </div>
+      </div>
+      <div class="slide-notes" hidden>Ключевые возможности: локальная модель, бесплатный Pollinations, проверка кода, редактор, история и экспорт. Это не одна функция, а несколько сценариев работы.</div>
+    </section>
+
+    <section class="slide" data-title="Архитектура" aria-hidden="true">
+      <div class="slide-inner">
+        <p class="slide-kicker">как устроено</p>
+        <h2>Один запрос — четыре шага</h2>
+        <div class="arch-grid" id="archGrid">
+          <button type="button" class="arch-card is-selected" data-arch="browser"><span>01</span><strong>Браузер</strong><small>интерфейс и localStorage</small></button>
+          <button type="button" class="arch-card" data-arch="node"><span>02</span><strong>Node-сервер</strong><small>API, очередь, лимиты</small></button>
+          <button type="button" class="arch-card" data-arch="model"><span>03</span><strong>Модель</strong><small>Ollama / Pollinations</small></button>
+          <button type="button" class="arch-card" data-arch="compiler"><span>04</span><strong>Компилятор</strong><small>g++ / Judge0</small></button>
+        </div>
+        <div class="arch-detail" id="archDetail"></div>
+        <p class="micro">Нажмите на блок, чтобы увидеть, где он работает. Сервер не хранит тексты задач; история и настройки — в браузере.</p>
+      </div>
+      <div class="slide-notes" hidden>Архитектура: браузер отправляет условие Node-серверу, сервер выбирает модель, возвращает код и объяснение. Проверка уходит в отдельный компилятор. Pollinations и Judge0 — внешние сервисы.</div>
+    </section>
+
+    <section class="slide" data-title="Режимы" aria-hidden="true">
+      <div class="slide-inner">
+        <p class="slide-kicker">режимы работы</p>
+        <h2>Можно работать по-разному</h2>
+        <div class="mode-grid">
+          <button type="button" class="mode-card is-selected" data-mode="local"><span class="mode-tag">локально</span><h3>Ollama</h3><p>Условие остаётся на компьютере. Ключ не нужен. Модель нужно установить один раз.</p></button>
+          <button type="button" class="mode-card" data-mode="cloud"><span class="mode-tag">бесплатно</span><h3>Pollinations</h3><p>Без ключа и регистрации. Условие уходит на публичный внешний сервис.</p></button>
+          <button type="button" class="mode-card" data-mode="byok"><span class="mode-tag">BYOK</span><h3>Gemini / Groq / OpenRouter</h3><p>Свой API-ключ в браузере или в .env. Больше контроля над моделью.</p></button>
+          <button type="button" class="mode-card" data-mode="demo"><span class="mode-tag">без сети</span><h3>Демо</h3><p>Подготовленные примеры без вызова модели. Не решает произвольные задачи.</p></button>
+        </div>
+        <div class="mode-detail" id="modeDetail"></div>
+      </div>
+      <div class="slide-notes" hidden>Режимы: локальная Ollama — приватно; Pollinations — бесплатно и без настройки, но задача уходит наружу; BYOK — свой ключ; демо — только подготовленные примеры.</div>
+    </section>
+
+    <section class="slide" data-title="Результат" aria-hidden="true">
+      <div class="slide-inner">
+        <p class="slide-kicker">как выглядит ответ</p>
+        <h2>Код, объяснение и действия</h2>
+        <div class="result-mock">
+          <div class="result-top"><span class="status-dot"></span><strong>Демо-режим</strong><span>подготовленный пример</span></div>
+          <div class="result-tabs" role="tablist" aria-label="Демо-результат">
+            <button type="button" class="result-tab is-active" data-demo-tab="code" role="tab" aria-selected="true">Код</button>
+            <button type="button" class="result-tab" data-demo-tab="explanation" role="tab" aria-selected="false">Объяснение</button>
+            <button type="button" class="result-tab" data-demo-tab="tests" role="tab" aria-selected="false">Тесты</button>
+            <button type="button" class="copy-demo" id="copyDemoBtn">Скопировать</button>
+          </div>
+          <div class="demo-panel is-active" data-demo-panel="code">
+            <pre class="demo-code"><code class="language-cpp" id="demoCode">#include &lt;iostream&gt;
+
+int main() {
+    long long a, b;
+    if (std::cin &gt;&gt; a &gt;&gt; b)
+        std::cout &lt;&lt; a + b &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+          </div>
+          <div class="demo-panel" data-demo-panel="explanation"><p>Программа читает два целых числа, складывает их и выводит сумму. Тип <code>long long</code> защищает от переполнения на больших значениях.</p></div>
+          <div class="demo-panel" data-demo-panel="tests"><div class="test-line"><span>2 3</span><span>→</span><span>5</span></div><div class="test-line"><span>-10 4</span><span>→</span><span>-6</span></div><div class="test-line"><span>0 0</span><span>→</span><span>0</span></div></div>
+        </div>
+        <div class="action-row"><span>Редактировать</span><span>Скопировать</span><span>Скачать .cpp</span><span>Печать / PDF</span><span>Проверить</span></div>
+      </div>
+      <div class="slide-notes" hidden>Ответ состоит из кода, объяснения и действий. В демо-режиме это подготовленный пример: модель не вызывается и квота не расходуется.</div>
+    </section>
+
+    <section class="slide" data-title="Проверка C++" aria-hidden="true">
+      <div class="slide-inner">
+        <p class="slide-kicker">проверка кода</p>
+        <h2>От редактора до результата</h2>
+        <div class="steps-line">
+          <button type="button" class="check-step is-active" data-check="edit"><span>1</span><strong>Редактирую</strong><small>мини-IDE</small></button>
+          <button type="button" class="check-step" data-check="compile"><span>2</span><strong>Компилирую</strong><small>g++ / Judge0</small></button>
+          <button type="button" class="check-step" data-check="run"><span>3</span><strong>Запускаю</strong><small>stdin → stdout</small></button>
+        </div>
+        <div class="check-detail" id="checkDetail"></div>
+        <div class="warning-inline"><strong>Важно:</strong> на Windows локальный <code>g++</code> работает без bubblewrap. Не запускайте недоверенный код.</div>
+      </div>
+      <div class="slide-notes" hidden>Проверка: сначала правки в редакторе, затем компиляция и запуск. На Linux используется bubblewrap, на Windows — нативный g++ без полной изоляции, а без локального компилятора — Judge0.</div>
+    </section>
+
+    <section class="slide" data-title="Редактор и история" aria-hidden="true">
+      <div class="slide-inner">
+        <p class="slide-kicker">удобство работы</p>
+        <h2>Не только ответ, но и рабочий стол</h2>
+        <div class="two-col">
+          <article class="panel-card tall"><span class="icon">✎</span><h3>Мини-редактор</h3><ul><li>подсветка синтаксиса при редактировании;</li><li>номера строк и Tab-отступы;</li><li>«Готово» и «Сбросить»;</li><li>правки учитываются при копировании, скачивании, печати и проверке.</li></ul></article>
+          <div class="stack">
+            <article class="panel-card"><span class="icon">↺</span><h3>История</h3><p>Последние 30 решений в <code>localStorage</code>: задача, код, объяснение, провайдер, модель и время.</p></article>
+            <article class="panel-card"><span class="icon">?</span><h3>Туториал</h3><p>Автоматически один раз, 18–21 шаг, шесть уровней владения ПК. При повторном запуске уровень спрашивается снова.</p></article>
+            <article class="panel-card"><span class="icon">⇩</span><h3>Экспорт</h3><p>Файл <code>.cpp</code>, PDF-отчёт, отдельное копирование объяснения.</p></article>
+          </div>
+        </div>
+      </div>
+      <div class="slide-notes" hidden>Редактор и история — важная часть UX. Пользователь может исправить код, вернуть прошлую задачу, скачать файл или распечатать отчёт.</div>
+    </section>
+
+    <section class="slide" data-title="Приватность" aria-hidden="true">
+      <div class="slide-inner">
+        <p class="slide-kicker">данные и сервисы</p>
+        <h2>Куда уходит задача</h2>
+        <div class="privacy-toggle" role="group" aria-label="Режим приватности">
+          <button type="button" class="privacy-option is-active" data-privacy="local">Локально</button>
+          <button type="button" class="privacy-option" data-privacy="pollinations">Pollinations</button>
+          <button type="button" class="privacy-option" data-privacy="judge0">Judge0</button>
+        </div>
+        <div class="privacy-box" id="privacyDetail"></div>
+        <div class="privacy-warning"><span>!</span><p><strong>Конфиденциальность.</strong> Не вводите пароли, токены и секретные задачи в облачные режимы. В репозитории нет вшитых API-ключей; Pollinations работает без ключа.</p></div>
+      </div>
+      <div class="slide-notes" hidden>Локальная модель остаётся на компьютере. Pollinations получает условие, Judge0 — код при внешней проверке. В облачной сборке условие всегда идёт в Pollinations. Ключей в клиенте нет.</div>
+    </section>
+
+    <section class="slide" data-title="Офлайн и Windows" aria-hidden="true">
+      <div class="slide-inner">
+        <p class="slide-kicker">без интернета</p>
+        <h2>Полный офлайн на Windows</h2>
+        <div class="grid-2">
+          <article class="panel-card"><span class="icon">⌂</span><h3>Что установить один раз</h3><ul><li>Ollama + модель <code>qwen2.5-coder:3b</code>;</li><li>локальный <code>g++</code>: w64devkit на Windows, системный на Linux.</li></ul><p class="muted">После загрузки модель и компилятор работают без сети.</p></article>
+          <article class="panel-card"><span class="icon">▣</span><h3>Windows</h3><ul><li>портативный w64devkit в <code>.tools</code>;</li><li>без WSL2 и Docker;</li><li>Judge0 — только резерв, если компилятора нет.</li></ul><p class="muted">Полная изоляция кода на Windows не заявляется.</p></article>
+        </div>
+        <div class="warning-inline"><strong>Первая установка:</strong> нужен интернет, чтобы скачать Node.js, модель и w64devkit.</div>
+      </div>
+      <div class="slide-notes" hidden>Для полного офлайна нужны Ollama с моделью и локальный g++. Windows поддерживает нативный w64devkit без WSL и Docker, но без bubblewrap-изоляции.</div>
+    </section>
+
+    <section class="slide" data-title="Демо и лимиты" aria-hidden="true">
+      <div class="slide-inner">
+        <p class="slide-kicker">честные ограничения</p>
+        <h2>Демо — это не модель</h2>
+        <div class="grid-2">
+          <article class="panel-card"><span class="icon">◈</span><h3>Что делает демо</h3><p>Показывает заранее подготовленные примеры: сумму, палиндром, НОД.</p><ul><li>не вызывает модель;</li><li>не расходует квоту и внешний API;</li><li>не решает произвольные задачи;</li><li>результат помечается как демо.</li></ul></article>
+          <article class="panel-card"><span class="icon">◷</span><h3>Лимиты встроенного режима</h3><dl class="limits"><div><dt>всего в день</dt><dd>300</dd></div><div><dt>на браузер в день</dt><dd>25</dd></div><div><dt>на браузер в час</dt><dd>10</dd></div><div><dt>пауза</dt><dd>5 с</dd></div><div><dt>очередь</dt><dd>3</dd></div></dl><p class="muted">Настраивается через <code>.env</code>.</p></article>
+        </div>
+      </div>
+      <div class="slide-notes" hidden>Демо — подготовленные примеры, не генерация. Лимиты защищают локальную модель от перегрузки; их можно изменить в .env.</div>
+    </section>
+
+    <section class="slide" data-title="База задач" aria-hidden="true">
+      <div class="slide-inner">
+        <p class="slide-kicker">отдельный режим · ветка task-db</p>
+        <h2>Без нейросети: база задач</h2>
+        <div class="two-col">
+          <div>
+            <p class="lead">Отдельная версия без Ollama и внешних API. Запрос сравнивается с корпусом задач, решение берётся из базы.</p>
+            <div class="query-demo"><span>Запрос:</span><strong>«Даны два числа. Найдите сумму»</strong></div>
+            <div class="match-demo"><span>Сумма двух чисел</span><strong>76%</strong><small>высокая похожесть</small></div>
+            <div class="links-row"><a class="ctl" href="/tasks/" target="_blank" rel="noopener noreferrer">Открыть базу →</a><a class="ctl" href="https://github.com/Clawperla/cpp-solver/tree/task-db" target="_blank" rel="noopener noreferrer">Ветка task-db ↗</a></div>
+          </div>
+          <article class="panel-card"><span class="icon">⌕</span><h3>Как ищет</h3><ul><li>нормализация и стемминг;</li><li>TF-IDF и косинусная близость;</li><li>бонус за название и теги;</li><li>18 оригинальных задач;</li><li>без вызовов модели и без интернета.</li></ul></article>
+        </div>
+      </div>
+      <div class="slide-notes" hidden>Отдельная база задач: самостоятельный каталог. Поиск — TF-IDF; если похожей задачи нет, он не придумывает решение.</div>
+    </section>
+
+    <section class="slide" data-title="Ограничения" aria-hidden="true">
+      <div class="slide-inner">
+        <p class="slide-kicker">что важно понимать</p>
+        <h2>Сильные стороны и границы</h2>
+        <div class="grid-2">
+          <article class="panel-card"><span class="icon">✓</span><h3>Сильные стороны</h3><ul><li>локальный режим без ключа;</li><li>понятный интерфейс и объяснения;</li><li>проверка кода и редактор;</li><li>работа в браузере, localStorage;</li><li>отдельная база задач без ИИ.</li></ul></article>
+          <article class="panel-card"><span class="icon">!</span><h3>Границы</h3><ul><li>Pollinations и Judge0 — внешние сервисы;</li><li>локальная 3B-модель ошибается на сложных задачах;</li><li>Windows-компилятор без bubblewrap;</li><li>встроенной авторизации нет;</li><li>облачная версия — урезанная, без Ollama.</li></ul></article>
+        </div>
+        <p class="big-quote small">Честные ограничения — часть корректной демонстрации.</p>
+      </div>
+      <div class="slide-notes" hidden>Не скрываем ограничения: бесплатные внешние API нестабильны, Windows-компилятор без полной песочницы, локальная модель ограничена. Это описано в README и интерфейсе.</div>
+    </section>
+
+    <section class="slide slide-final" data-title="Ссылки" aria-hidden="true">
+      <div class="slide-inner">
+        <p class="slide-kicker">финал</p>
+        <h1>Спасибо.</h1>
+        <p class="title-lead">C++ Solver — локальный ИИ-решатель, который показывает не только ответ, но и объяснение, проверку и ограничения.</p>
+        <div class="final-links">
+          <a class="ctl ctl-primary" href="/" target="_blank" rel="noopener noreferrer">Сайт →</a>
+          <a class="ctl" href="https://clawperla.github.io/" target="_blank" rel="noopener noreferrer">Облачная версия ↗</a>
+          <a class="ctl" href="https://clawperla.github.io/tasks/" target="_blank" rel="noopener noreferrer">База задач ↗</a>
+          <a class="ctl" href="https://github.com/Clawperla/cpp-solver" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+        <p class="final-meta">Дунай Кирилл · версия <span class="version-tag">0.12.0</span> · <a href="https://github.com/Clawperla/cpp-solver/tree/task-db" target="_blank" rel="noopener noreferrer">ветка task-db ↗</a></p>
+      </div>
+      <div class="slide-notes" hidden>Спасибо. Готов ответить на вопросы. Ссылки на основную версию, облачную сборку, базу задач и репозиторий — на экране.</div>
+    </section>
+  </main>
+
+  <footer class="deck-nav">
+    <button type="button" class="deck-arrow" id="prevBtn" aria-label="Предыдущий слайд">←</button>
+    <div class="progress-track" aria-hidden="true"><span id="progressFill"></span></div>
+    <span class="slide-counter" id="slideCounter">1 / 14</span>
+    <button type="button" class="deck-arrow" id="nextBtn" aria-label="Следующий слайд">→</button>
+    <span class="deck-hint">← → / Space · F — экран · N — заметки · T — тема</span>
+  </footer>
+
+  <aside class="notes-panel" id="notesPanel" hidden aria-label="Заметки докладчика">
+    <div class="notes-head"><strong>Заметки докладчика</strong><button type="button" id="closeNotes" aria-label="Закрыть заметки">×</button></div>
+    <p id="notesText"></p>
+  </aside>
+
+  <div class="deck-toast" id="deckToast" role="status" aria-live="polite" hidden></div>
+  <noscript><p class="noscript">Для презентации нужен JavaScript.</p></noscript>
+</body>
+</html>
