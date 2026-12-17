@@ -57,4 +57,8 @@ test('интерактивная презентация синхронизиро
   assert.match(presentation, /notesPanel/);
   assert.match(script, /data-arch/);
   assert.match(script, /notesPanel/);
+  assert.match(script, /mockSolveBtn/);
+  assert.equal((presentation.match(/<section class="slide/g) || []).length, 18);
+  assert.match(presentation, /data-title="Встроенная нейронка"/);
+  assert.match(presentation, /data-goto="Мини-IDE"/);
 });

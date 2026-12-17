@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="application-version" content="0.12.0">
-  <meta name="description" content="Интерактивная презентация проекта C++ Solver: локальный ИИ-решатель, Pollinations, проверка C++, приватность и база задач.">
+  <meta name="application-version" content="0.13.0">
+  <meta name="description" content="Интерактивная презентация C++ Solver: все функции сайта, живые фрагменты интерфейса и технические подробности.">
   <title>C++ Solver — интерактивная презентация</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/presentation.css?v=0.12.0">
-  <script src="/vendor/highlight.min.js?v=0.12.0" defer></script>
-  <script src="/presentation.js?v=0.12.0" defer></script>
+  <link rel="stylesheet" href="/presentation.css?v=0.13.0">
+  <script src="/vendor/highlight.min.js?v=0.13.0" defer></script>
+  <script src="/presentation.js?v=0.13.0" defer></script>
 </head>
 <body class="deck">
   <header class="deck-bar">
@@ -17,7 +17,7 @@
       <span class="deck-brand-mark" aria-hidden="true">&lt;/&gt;</span>
       <span><strong>C++ Solver</strong><small>презентация проекта</small></span>
     </a>
-    <div class="deck-meta">Дунай Кирилл · <span class="version-tag">v0.12.0</span></div>
+    <div class="deck-meta">Дунай Кирилл · <span class="version-tag">v0.13.0</span></div>
     <div class="deck-controls">
       <button type="button" class="deck-control" id="notesBtn" aria-controls="notesPanel" aria-expanded="false">Заметки <kbd>N</kbd></button>
       <button type="button" class="deck-control" id="themeBtn" title="Переключить тему">Тема <kbd>T</kbd></button>
@@ -54,10 +54,10 @@ int main() {
           <div class="title-stat"><strong>6</strong><span>уровней ПК</span></div>
         </div>
       </div>
-      <div class="slide-notes" hidden>Привет. Сегодня покажу C++ Solver — учебный инструмент, который превращает условие задачи в программу, объясняет решение и проверяет код. Начну с идеи, затем покажу архитектуру, приватность и ограничения.</div>
+      <div class="slide-notes" hidden>Привет. Сегодня покажу C++ Solver: от условия задачи до проверяемого решения, с локальной моделью, редактором, историей и честными ограничениями.</div>
     </section>
 
-    <section class="slide" data-title="Задача" aria-hidden="true">
+    <section class="slide" data-title="Идея" aria-hidden="true">
       <div class="slide-inner">
         <p class="slide-kicker">зачем это нужно</p>
         <h2>Не просто выдать код</h2>
@@ -69,23 +69,31 @@ int main() {
         </div>
         <p class="big-quote">Ученик видит не только ответ, но и путь к нему.</p>
       </div>
-      <div class="slide-notes" hidden>Идея не в том, чтобы «сделать домашку», а в том, чтобы получить полный код, объяснение и возможность запустить проверку. Это делает результат проверяемым.</div>
+      <div class="slide-notes" hidden>Идея: не «сделать домашку», а получить полный код, объяснение и возможность запустить проверку. Результат проверяемый.</div>
     </section>
 
-    <section class="slide" data-title="Возможности" aria-hidden="true">
+    <section class="slide" data-title="Все возможности" aria-hidden="true">
       <div class="slide-inner">
-        <p class="slide-kicker">что уже работает</p>
-        <h2>Возможности сайта</h2>
-        <div class="grid-3">
-          <article class="panel-card"><span class="icon">⌂</span><h3>Локальная Ollama</h3><p>Работает без API-ключа; модель не обучается на ваших задачах.</p></article>
-          <article class="panel-card"><span class="icon">≈</span><h3>Pollinations</h3><p>Бесплатный внешний резерв, если локальной модели нет.</p></article>
-          <article class="panel-card"><span class="icon">▶</span><h3>Проверка C++</h3><p>Linux — bubblewrap + g++. Windows — нативный g++. Judge0 — внешний резерв.</p></article>
-          <article class="panel-card"><span class="icon">✎</span><h3>Мини-IDE</h3><p>Подсветка синтаксиса, номера строк, Tab, сброс и проверка правок.</p></article>
-          <article class="panel-card"><span class="icon">↺</span><h3>История</h3><p>Последние 30 решений в localStorage — задача, код и объяснение.</p></article>
-          <article class="panel-card"><span class="icon">⇩</span><h3>Экспорт</h3><p>Скачать .cpp, распечатать PDF-отчёт, скопировать объяснение.</p></article>
+        <p class="slide-kicker">карта возможностей</p>
+        <h2>Все функции — на одном экране</h2>
+        <div class="feature-grid">
+          <button type="button" class="feature-tile" data-goto="Решение задачи"><strong>Решение задач</strong><span>условие → код → объяснение</span><i>→</i></button>
+          <button type="button" class="feature-tile" data-goto="Встроенная нейронка"><strong>Встроенная нейронка</strong><span>Ollama · только локально</span><i>→</i></button>
+          <button type="button" class="feature-tile" data-goto="Настройки и провайдеры"><strong>Провайдеры</strong><span>Ollama · Pollinations · BYOK</span><i>→</i></button>
+          <button type="button" class="feature-tile" data-goto="Мини-IDE"><strong>Мини-IDE</strong><span>подсветка · Tab · сброс</span><i>→</i></button>
+          <button type="button" class="feature-tile" data-goto="Проверка C++"><strong>Проверка C++</strong><span>g++ · bubblewrap · Judge0</span><i>→</i></button>
+          <button type="button" class="feature-tile" data-goto="История"><strong>История</strong><span>30 решений в браузере</span><i>→</i></button>
+          <button type="button" class="feature-tile" data-goto="Экспорт и отчёт"><strong>Экспорт</strong><span>.cpp · PDF · объяснение</span><i>→</i></button>
+          <button type="button" class="feature-tile" data-goto="Туториал и уровни ПК"><strong>Туториал</strong><span>6 уровней · 18–21 шаг</span><i>→</i></button>
+          <button type="button" class="feature-tile" data-goto="Приватность"><strong>Приватность</strong><span>куда уходят данные</span><i>→</i></button>
+          <button type="button" class="feature-tile" data-goto="Офлайн и Windows"><strong>Офлайн и Windows</strong><span>Ollama + локальный g++</span><i>→</i></button>
+          <button type="button" class="feature-tile" data-goto="Демо-режим и лимиты"><strong>Демо и лимиты</strong><span>подготовленные примеры</span><i>→</i></button>
+          <button type="button" class="feature-tile" data-goto="База задач"><strong>База задач</strong><span>TF-IDF без нейросети</span><i>→</i></button>
+          <button type="button" class="feature-tile" data-goto="Архитектура"><strong>Архитектура</strong><span>браузер → сервер → модель</span><i>→</i></button>
         </div>
+        <p class="micro">Нажмите на карточку — презентация перейдёт к разделу. Все интерактивные фрагменты работают локально и не отправляют запросы.</p>
       </div>
-      <div class="slide-notes" hidden>Ключевые возможности: локальная модель, бесплатный Pollinations, проверка кода, редактор, история и экспорт. Это не одна функция, а несколько сценариев работы.</div>
+      <div class="slide-notes" hidden>Обзор функций. Нажмите на любой блок, чтобы перейти к разделу. Это не скриншоты — ниже будут интерактивные макеты интерфейса.</div>
     </section>
 
     <section class="slide" data-title="Архитектура" aria-hidden="true">
@@ -99,40 +107,30 @@ int main() {
           <button type="button" class="arch-card" data-arch="compiler"><span>04</span><strong>Компилятор</strong><small>g++ / Judge0</small></button>
         </div>
         <div class="arch-detail" id="archDetail"></div>
-        <p class="micro">Нажмите на блок, чтобы увидеть, где он работает. Сервер не хранит тексты задач; история и настройки — в браузере.</p>
+        <p class="micro">Сервер не хранит тексты задач; история и настройки — в браузере. В облачной сборке Node-сервера нет: запросы идут напрямую в Pollinations и Judge0.</p>
       </div>
-      <div class="slide-notes" hidden>Архитектура: браузер отправляет условие Node-серверу, сервер выбирает модель, возвращает код и объяснение. Проверка уходит в отдельный компилятор. Pollinations и Judge0 — внешние сервисы.</div>
+      <div class="slide-notes" hidden>Технически: браузер → Node → модель. На Linux компиляция в bubblewrap, на Windows нативный g++ без bubblewrap, иначе Judge0. Никакого дообучения модели.</div>
     </section>
 
-    <section class="slide" data-title="Режимы" aria-hidden="true">
+    <section class="slide" data-title="Решение задачи" aria-hidden="true">
       <div class="slide-inner">
-        <p class="slide-kicker">режимы работы</p>
-        <h2>Можно работать по-разному</h2>
-        <div class="mode-grid">
-          <button type="button" class="mode-card is-selected" data-mode="local"><span class="mode-tag">локально</span><h3>Ollama</h3><p>Условие остаётся на компьютере. Ключ не нужен. Модель нужно установить один раз.</p></button>
-          <button type="button" class="mode-card" data-mode="cloud"><span class="mode-tag">бесплатно</span><h3>Pollinations</h3><p>Без ключа и регистрации. Условие уходит на публичный внешний сервис.</p></button>
-          <button type="button" class="mode-card" data-mode="byok"><span class="mode-tag">BYOK</span><h3>Gemini / Groq / OpenRouter</h3><p>Свой API-ключ в браузере или в .env. Больше контроля над моделью.</p></button>
-          <button type="button" class="mode-card" data-mode="demo"><span class="mode-tag">без сети</span><h3>Демо</h3><p>Подготовленные примеры без вызова модели. Не решает произвольные задачи.</p></button>
-        </div>
-        <div class="mode-detail" id="modeDetail"></div>
-      </div>
-      <div class="slide-notes" hidden>Режимы: локальная Ollama — приватно; Pollinations — бесплатно и без настройки, но задача уходит наружу; BYOK — свой ключ; демо — только подготовленные примеры.</div>
-    </section>
-
-    <section class="slide" data-title="Результат" aria-hidden="true">
-      <div class="slide-inner">
-        <p class="slide-kicker">как выглядит ответ</p>
-        <h2>Код, объяснение и действия</h2>
-        <div class="result-mock">
-          <div class="result-top"><span class="status-dot"></span><strong>Демо-режим</strong><span>подготовленный пример</span></div>
-          <div class="result-tabs" role="tablist" aria-label="Демо-результат">
-            <button type="button" class="result-tab is-active" data-demo-tab="code" role="tab" aria-selected="true">Код</button>
-            <button type="button" class="result-tab" data-demo-tab="explanation" role="tab" aria-selected="false">Объяснение</button>
-            <button type="button" class="result-tab" data-demo-tab="tests" role="tab" aria-selected="false">Тесты</button>
-            <button type="button" class="copy-demo" id="copyDemoBtn">Скопировать</button>
-          </div>
-          <div class="demo-panel is-active" data-demo-panel="code">
-            <pre class="demo-code"><code class="language-cpp" id="demoCode">#include &lt;iostream&gt;
+        <p class="slide-kicker">живой фрагмент · запросы не отправляются</p>
+        <h2>Форма условия и ответ</h2>
+        <div class="site-mock" id="siteMock">
+          <div class="mock-bar"><span class="status-dot"></span><strong>C++</strong><span class="mock-status">интерактивный макет</span><span class="mock-version">v0.13.0</span></div>
+          <div class="mock-body">
+            <div class="mock-composer">
+              <label for="mockProblem">Условие задачи</label>
+              <textarea id="mockProblem" rows="2">Даны два целых числа. Найдите их сумму.</textarea>
+              <div class="mock-row">
+                <div class="mock-chips"><button type="button" data-mock-example="sum">A + B</button><button type="button" data-mock-example="palindrome">Палиндром</button><button type="button" data-mock-example="gcd">НОД</button></div>
+                <div class="mock-levels"><button type="button" data-mock-level="brief">Кратко</button><button type="button" class="is-active" data-mock-level="detailed">Подробно</button><button type="button" data-mock-level="lines">Построчно</button></div>
+              </div>
+              <button type="button" class="mock-solve" id="mockSolveBtn">Решить задачу <span>→</span></button>
+            </div>
+            <div class="mock-result" id="mockResult" hidden>
+              <div class="mock-result-head"><span class="demo-pill">Демо</span><span>подготовленный пример</span></div>
+              <pre class="mock-code"><code class="language-cpp" id="mockCode">#include &lt;iostream&gt;
 
 int main() {
     long long a, b;
@@ -140,44 +138,194 @@ int main() {
         std::cout &lt;&lt; a + b &lt;&lt; '\n';
     return 0;
 }</code></pre>
+              <div class="mock-actions">
+                <button type="button" id="mockEditBtn">Редактировать</button>
+                <button type="button" id="mockCopyBtn">Скопировать</button>
+                <button type="button" id="mockDownloadBtn">Скачать .cpp</button>
+                <button type="button" id="mockPrintBtn">Печать</button>
+                <button type="button" id="mockCheckBtn">Проверить</button>
+              </div>
+              <div class="mock-editor" id="mockEditorWrap" hidden><textarea id="mockEditor" rows="2" spellcheck="false"></textarea><button type="button" id="mockDoneBtn">Готово</button></div>
+              <div class="mock-compile" id="mockCompile" hidden></div>
+            </div>
+            <div class="mock-placeholder" id="mockPlaceholder"><strong>Здесь появится ответ</strong><span>Нажмите «Решить задачу» — макет покажет демо-код, объяснение и кнопки результата.</span></div>
           </div>
-          <div class="demo-panel" data-demo-panel="explanation"><p>Программа читает два целых числа, складывает их и выводит сумму. Тип <code>long long</code> защищает от переполнения на больших значениях.</p></div>
-          <div class="demo-panel" data-demo-panel="tests"><div class="test-line"><span>2 3</span><span>→</span><span>5</span></div><div class="test-line"><span>-10 4</span><span>→</span><span>-6</span></div><div class="test-line"><span>0 0</span><span>→</span><span>0</span></div></div>
         </div>
-        <div class="action-row"><span>Редактировать</span><span>Скопировать</span><span>Скачать .cpp</span><span>Печать / PDF</span><span>Проверить</span></div>
+        <p class="micro">Нажмите «Решить задачу» — появится демо-ответ. «Редактировать», «Скопировать», «Скачать» и «Проверить» работают в макете локально.</p>
       </div>
-      <div class="slide-notes" hidden>Ответ состоит из кода, объяснения и действий. В демо-режиме это подготовленный пример: модель не вызывается и квота не расходуется.</div>
+      <div class="slide-notes" hidden>Это живой макет формы и результата. На реальном сайте условие уходит выбранному провайдеру, а здесь показывается подготовленный демо-ответ.</div>
+    </section>
+
+    <section class="slide" data-title="Встроенная нейронка" aria-hidden="true">
+      <div class="slide-inner">
+        <p class="slide-kicker">локальная версия · Ollama</p>
+        <h2>Встроенная нейронка</h2>
+        <div class="local-ai-mock">
+          <div class="local-ai-head"><span class="status-dot"></span><strong>Ollama</strong><span>qwen2.5-coder:3b</span><span class="mock-status">локально</span></div>
+          <div class="local-ai-grid">
+            <div>
+              <div class="local-ai-status" id="localAiStatus">Модель ещё не проверена. Это интерактивный макет.</div>
+              <button type="button" class="mock-save" id="localAiCheck">Проверить локальную модель</button>
+              <p class="micro">Проверка в презентации имитируется. На сайте она спрашивает Ollama и выбранную модель.</p>
+            </div>
+            <div class="local-ai-facts">
+              <div><span>Где работает</span><strong>на этом компьютере</strong></div>
+              <div><span>API-ключ</span><strong>не нужен</strong></div>
+              <div><span>Интернет</span><strong>не нужен после установки</strong></div>
+              <div><span>Модель по умолчанию</span><strong>qwen2.5-coder:3b</strong></div>
+              <div><span>Провайдер</span><strong>builtin / Ollama</strong></div>
+              <div><span>Обучение на ваших данных</span><strong>нет</strong></div>
+            </div>
+          </div>
+        </div>
+        <p class="warning-inline"><strong>Только локальная версия.</strong> На GitHub Pages локальной Ollama нет — облачная страница использует Pollinations. Запускайте <code>http://localhost:8787</code>.</p>
+        <div class="grid-2">
+          <article class="panel-card"><span class="icon">⚙</span><h3>Как устроено</h3><ul><li>Node-сервер поднимает Ollama при старте;</li><li>запрос уходит на локальный endpoint;</li><li>модель остаётся в памяти между запросами;</li><li>лимиты и очередь считает сервер.</li></ul></article>
+          <article class="panel-card"><span class="icon">⌂</span><h3>Для чего это</h3><p>Приватные учебные задачи, работа без интернета и демонстрация без облачных ключей. Без установленной модели сервер предложит Pollinations или демо.</p></article>
+        </div>
+      </div>
+      <div class="slide-notes" hidden>Встроенная нейронка — это не модель, зашитая в браузер, а локальная Ollama с qwen2.5-coder:3b. Она есть только в локальной версии; на GitHub Pages её нет. Работает без API-ключа и без интернета после установки. Если модели нет, сервер использует Pollinations или демо.</div>
+    </section>
+
+    <section class="slide" data-title="Настройки и провайдеры" aria-hidden="true">
+      <div class="slide-inner">
+        <p class="slide-kicker">живой фрагмент · настройки</p>
+        <h2>Провайдер, модель, стиль</h2>
+        <div class="settings-mock">
+          <div class="settings-mock-form">
+            <label for="mockProvider">Провайдер</label>
+            <select id="mockProvider">
+              <option value="local">Ollama — локально</option>
+              <option value="pollinations">Pollinations — бесплатно, без ключа</option>
+              <option value="byok">Свой API-ключ (BYOK)</option>
+              <option value="demo">Демо — без модели</option>
+            </select>
+            <p class="mock-hint" id="mockProviderNote"></p>
+            <label for="mockModel">Модель</label>
+            <input id="mockModel" type="text" value="qwen2.5-coder:3b" autocomplete="off" spellcheck="false">
+            <div class="mock-key" id="mockKeyField" hidden><label for="mockKey">API-ключ</label><input id="mockKey" type="password" placeholder="сохраняется в браузере" autocomplete="off"></div>
+            <div class="mock-field-label">Стиль</div>
+            <div class="mock-segment" role="group" aria-label="Стиль">
+              <button type="button" class="is-active" data-mock-style="classic">Классика</button>
+              <button type="button" data-mock-style="terminal">Терминал</button>
+              <button type="button" data-mock-style="paper">Бумага</button>
+              <button type="button" data-mock-style="contrast">Контраст</button>
+            </div>
+            <div class="mock-segment" role="group" aria-label="Тема">
+              <button type="button" class="is-active" data-mock-theme="light">Светлая</button>
+              <button type="button" data-mock-theme="dark">Тёмная</button>
+            </div>
+            <button type="button" class="mock-save" id="mockSettingsSave">Сохранить настройки</button>
+          </div>
+          <div class="settings-preview" id="settingsMockPreview" data-preview-style="classic" data-preview-theme="light">
+            <span class="preview-kicker">предпросмотр</span>
+            <strong>Решение задачи</strong>
+            <p>Провайдер и модель сохраняются в localStorage браузера.</p>
+            <code>int main() { return 0; }</code>
+          </div>
+        </div>
+        <p class="micro">Выбор провайдера и модели сохраняется в браузере. Pollinations и локальная модель работают без ключа; ключ нужен только BYOK.</p>
+      </div>
+      <div class="slide-notes" hidden>Настройки: провайдер, модель, стиль и тема. В настоящем приложении выбор сохраняется в localStorage. Pollinations не требует ключа; BYOK хранит ключ в браузере.</div>
+    </section>
+
+    <section class="slide" data-title="Мини-IDE" aria-hidden="true">
+      <div class="slide-inner">
+        <p class="slide-kicker">живой фрагмент · редактор</p>
+        <h2>Код можно править</h2>
+        <div class="editor-mock" id="editorMock">
+          <div class="editor-mock-bar"><span>solution.cpp</span><span class="mock-status">C++17 · подсветка</span><button type="button" id="editorMockToggle">Редактировать</button><button type="button" id="editorMockReset">Сбросить</button></div>
+          <div class="editor-mock-body">
+            <pre class="editor-mock-numbers" id="editorMockNumbers" aria-hidden="true"></pre>
+            <div class="editor-mock-stack">
+              <pre class="editor-mock-highlight" id="editorMockHighlight" aria-hidden="true"><code id="editorMockCode" class="language-cpp"></code></pre>
+              <textarea id="editorMockInput" spellcheck="false" hidden aria-label="Редактор кода"></textarea>
+            </div>
+          </div>
+        </div>
+        <p class="micro" id="editorMockStatus">Подсветка синтаксиса, номера строк, Tab-отступы, «Готово» и «Сбросить». В реальном сайте редактор использует слой highlight.js под textarea.</p>
+      </div>
+      <div class="slide-notes" hidden>Мини-IDE: подсветка синтаксиса, номера строк, Tab и сброс. Изменённый код используется при копировании, скачивании, печати и проверке.</div>
     </section>
 
     <section class="slide" data-title="Проверка C++" aria-hidden="true">
       <div class="slide-inner">
-        <p class="slide-kicker">проверка кода</p>
-        <h2>От редактора до результата</h2>
-        <div class="steps-line">
-          <button type="button" class="check-step is-active" data-check="edit"><span>1</span><strong>Редактирую</strong><small>мини-IDE</small></button>
-          <button type="button" class="check-step" data-check="compile"><span>2</span><strong>Компилирую</strong><small>g++ / Judge0</small></button>
-          <button type="button" class="check-step" data-check="run"><span>3</span><strong>Запускаю</strong><small>stdin → stdout</small></button>
+        <p class="slide-kicker">живой фрагмент · запуск</p>
+        <h2>Компиляция и запуск</h2>
+        <div class="compile-mock">
+          <div class="compile-mock-head"><div class="mock-segment" role="group" aria-label="Режим компиляции"><button type="button" class="is-active" data-compile-mode="linux">Linux</button><button type="button" data-compile-mode="windows">Windows</button><button type="button" data-compile-mode="judge0">Judge0</button></div><span class="mock-status">локальный макет</span></div>
+          <label for="compileInput">stdin</label>
+          <textarea id="compileInput" rows="1">2 3</textarea>
+          <button type="button" class="mock-save" id="compileRun">Скомпилировать и запустить</button>
+          <div class="compile-mock-output" id="compileOutput" hidden><pre id="compileStdout"></pre><p id="compileMeta"></p></div>
+          <p class="mock-hint" id="compileModeNote"></p>
         </div>
-        <div class="check-detail" id="checkDetail"></div>
-        <div class="warning-inline"><strong>Важно:</strong> на Windows локальный <code>g++</code> работает без bubblewrap. Не запускайте недоверенный код.</div>
+        <div class="warning-inline"><strong>Важно:</strong> на Windows локальный <code>g++</code> работает без bubblewrap; Judge0 — внешний сервис. Не запускайте недоверенный код.</div>
       </div>
-      <div class="slide-notes" hidden>Проверка: сначала правки в редакторе, затем компиляция и запуск. На Linux используется bubblewrap, на Windows — нативный g++ без полной изоляции, а без локального компилятора — Judge0.</div>
+      <div class="slide-notes" hidden>Проверка: Linux g++ в bubblewrap, Windows нативный g++ без полной изоляции, облачная версия — Judge0. В макете запуск имитируется: введите два числа и нажмите кнопку.</div>
     </section>
 
-    <section class="slide" data-title="Редактор и история" aria-hidden="true">
+    <section class="slide" data-title="История" aria-hidden="true">
       <div class="slide-inner">
-        <p class="slide-kicker">удобство работы</p>
-        <h2>Не только ответ, но и рабочий стол</h2>
-        <div class="two-col">
-          <article class="panel-card tall"><span class="icon">✎</span><h3>Мини-редактор</h3><ul><li>подсветка синтаксиса при редактировании;</li><li>номера строк и Tab-отступы;</li><li>«Готово» и «Сбросить»;</li><li>правки учитываются при копировании, скачивании, печати и проверке.</li></ul></article>
-          <div class="stack">
-            <article class="panel-card"><span class="icon">↺</span><h3>История</h3><p>Последние 30 решений в <code>localStorage</code>: задача, код, объяснение, провайдер, модель и время.</p></article>
-            <article class="panel-card"><span class="icon">?</span><h3>Туториал</h3><p>Автоматически один раз, 18–21 шаг, шесть уровней владения ПК. При повторном запуске уровень спрашивается снова.</p></article>
-            <article class="panel-card"><span class="icon">⇩</span><h3>Экспорт</h3><p>Файл <code>.cpp</code>, PDF-отчёт, отдельное копирование объяснения.</p></article>
+        <p class="slide-kicker">живой фрагмент · localStorage</p>
+        <h2>История решений</h2>
+        <div class="history-mock">
+          <div class="history-mock-list" id="historyMockList"></div>
+          <div class="history-mock-detail" id="historyMockDetail"><p>Нажмите на запись слева, чтобы открыть её.</p></div>
+        </div>
+        <div class="mock-footer-row"><span class="micro">В браузере хранятся последние 30 решений; на сервер история не уходит.</span><button type="button" class="mock-save" id="historyClearMock">Очистить историю</button></div>
+      </div>
+      <div class="slide-notes" hidden>История хранится в localStorage: задача, код, объяснение, провайдер и время. Можно вернуть запись и скопировать код.</div>
+    </section>
+
+    <section class="slide" data-title="Экспорт и отчёт" aria-hidden="true">
+      <div class="slide-inner">
+        <p class="slide-kicker">живой фрагмент · экспорт</p>
+        <h2>Код и отчёт</h2>
+        <div class="export-mock">
+          <div class="export-code"><pre><code class="language-cpp" id="exportCode">#include &lt;iostream&gt;
+
+int main() {
+    long long a, b;
+    std::cin &gt;&gt; a &gt;&gt; b;
+    std::cout &lt;&lt; a + b &lt;&lt; '\n';
+    return 0;
+}</code></pre></div>
+          <div class="export-side">
+            <button type="button" id="exportCopyCode">Скопировать код</button>
+            <button type="button" id="exportCopyExplanation">Копировать объяснение</button>
+            <button type="button" id="exportDownload">Скачать .cpp</button>
+            <button type="button" id="exportPrint">Печать / PDF</button>
+            <p class="micro">Программа читает два числа и выводит сумму. <code>long long</code> защищает от переполнения.</p>
+            <div class="export-preview" id="exportPreview" hidden><strong>Отчёт</strong><span>Условие · код · объяснение · дата</span><button type="button" id="exportPrintNow">Печать</button></div>
           </div>
         </div>
       </div>
-      <div class="slide-notes" hidden>Редактор и история — важная часть UX. Пользователь может исправить код, вернуть прошлую задачу, скачать файл или распечатать отчёт.</div>
+      <div class="slide-notes" hidden>Экспорт: копирование кода и объяснения, скачивание .cpp, печать/PDF. В макете копирование и скачивание настоящие, печать показывает предпросмотр отчёта.</div>
+    </section>
+
+    <section class="slide" data-title="Туториал и уровни ПК" aria-hidden="true">
+      <div class="slide-inner">
+        <p class="slide-kicker">живой фрагмент · онбординг</p>
+        <h2>Туториал под уровень</h2>
+        <div class="tutorial-mock">
+          <div class="tutorial-skills" role="group" aria-label="Уровень владения компьютером">
+            <button type="button" data-tut-skill="novice">Почти не пользуюсь</button>
+            <button type="button" data-tut-skill="basic">Базово</button>
+            <button type="button" class="is-active" data-tut-skill="confident">Уверенный</button>
+            <button type="button" data-tut-skill="advanced">Продвинутый</button>
+            <button type="button" data-tut-skill="developer">Разработчик</button>
+            <button type="button" data-tut-skill="expert">IT-специалист</button>
+          </div>
+          <div class="tutorial-preview">
+            <span class="preview-kicker" id="tutPreviewCount">1 / 18 · уровень: уверенный</span>
+            <strong id="tutPreviewTitle">Как пользоваться</strong>
+            <p id="tutPreviewText">Короткий тур по сайту: условие, примеры, объяснение, запуск решения, доступ, история и настройки.</p>
+            <p class="micro">Автоматически тур запускается один раз. При ручном нажатии «Туториал» уровень спрашивается снова.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-notes" hidden>Туториал: шесть уровней, 18 шагов для базовых групп и 21 для продвинутых. Новые группы: приватность, демо и технические шаги. Теперь здесь интерактивный выбор группы.</div>
     </section>
 
     <section class="slide" data-title="Приватность" aria-hidden="true">
@@ -192,49 +340,56 @@ int main() {
         <div class="privacy-box" id="privacyDetail"></div>
         <div class="privacy-warning"><span>!</span><p><strong>Конфиденциальность.</strong> Не вводите пароли, токены и секретные задачи в облачные режимы. В репозитории нет вшитых API-ключей; Pollinations работает без ключа.</p></div>
       </div>
-      <div class="slide-notes" hidden>Локальная модель остаётся на компьютере. Pollinations получает условие, Judge0 — код при внешней проверке. В облачной сборке условие всегда идёт в Pollinations. Ключей в клиенте нет.</div>
+      <div class="slide-notes" hidden>Локальная модель остаётся на компьютере. Pollinations получает условие, Judge0 — код. В облачной сборке условие всегда идёт в Pollinations. Ключей в клиенте нет.</div>
     </section>
 
     <section class="slide" data-title="Офлайн и Windows" aria-hidden="true">
       <div class="slide-inner">
-        <p class="slide-kicker">без интернета</p>
-        <h2>Полный офлайн на Windows</h2>
-        <div class="grid-2">
-          <article class="panel-card"><span class="icon">⌂</span><h3>Что установить один раз</h3><ul><li>Ollama + модель <code>qwen2.5-coder:3b</code>;</li><li>локальный <code>g++</code>: w64devkit на Windows, системный на Linux.</li></ul><p class="muted">После загрузки модель и компилятор работают без сети.</p></article>
-          <article class="panel-card"><span class="icon">▣</span><h3>Windows</h3><ul><li>портативный w64devkit в <code>.tools</code>;</li><li>без WSL2 и Docker;</li><li>Judge0 — только резерв, если компилятора нет.</li></ul><p class="muted">Полная изоляция кода на Windows не заявляется.</p></article>
+        <p class="slide-kicker">живой фрагмент · офлайн</p>
+        <h2>Что нужно для офлайна</h2>
+        <div class="offline-mock">
+          <div class="offline-options" role="group" aria-label="Локальные компоненты">
+            <label><input type="checkbox" checked disabled> Node.js 20+</label>
+            <label><input type="checkbox" data-offline="ollama" checked> Ollama</label>
+            <label><input type="checkbox" data-offline="model" checked> модель qwen2.5-coder:3b</label>
+            <label><input type="checkbox" data-offline="compiler" checked> локальный g++</label>
+          </div>
+          <div class="offline-status" id="offlineStatus"></div>
         </div>
-        <div class="warning-inline"><strong>Первая установка:</strong> нужен интернет, чтобы скачать Node.js, модель и w64devkit.</div>
+        <div class="grid-2">
+          <article class="panel-card"><span class="icon">▣</span><h3>Windows</h3><ul><li>w64devkit ставится в <code>.tools</code>;</li><li>без WSL2 и Docker;</li><li>Judge0 — только резерв.</li></ul></article>
+          <article class="panel-card"><span class="icon">⌂</span><h3>Ограничение</h3><p>Первый запуск требует интернет для загрузки Node.js, модели и компилятора. Windows-компилятор работает без bubblewrap.</p></article>
+        </div>
       </div>
       <div class="slide-notes" hidden>Для полного офлайна нужны Ollama с моделью и локальный g++. Windows поддерживает нативный w64devkit без WSL и Docker, но без bubblewrap-изоляции.</div>
     </section>
 
-    <section class="slide" data-title="Демо и лимиты" aria-hidden="true">
+    <section class="slide" data-title="Демо-режим и лимиты" aria-hidden="true">
       <div class="slide-inner">
-        <p class="slide-kicker">честные ограничения</p>
+        <p class="slide-kicker">живой фрагмент · демо</p>
         <h2>Демо — это не модель</h2>
-        <div class="grid-2">
-          <article class="panel-card"><span class="icon">◈</span><h3>Что делает демо</h3><p>Показывает заранее подготовленные примеры: сумму, палиндром, НОД.</p><ul><li>не вызывает модель;</li><li>не расходует квоту и внешний API;</li><li>не решает произвольные задачи;</li><li>результат помечается как демо.</li></ul></article>
-          <article class="panel-card"><span class="icon">◷</span><h3>Лимиты встроенного режима</h3><dl class="limits"><div><dt>всего в день</dt><dd>300</dd></div><div><dt>на браузер в день</dt><dd>25</dd></div><div><dt>на браузер в час</dt><dd>10</dd></div><div><dt>пауза</dt><dd>5 с</dd></div><div><dt>очередь</dt><dd>3</dd></div></dl><p class="muted">Настраивается через <code>.env</code>.</p></article>
+        <div class="demo-mock">
+          <div class="demo-buttons"><button type="button" data-demo-task="sum">A + B</button><button type="button" data-demo-task="palindrome">Палиндром</button><button type="button" data-demo-task="gcd">НОД</button></div>
+          <pre class="demo-mock-code"><code class="language-cpp" id="demoMockCode"></code></pre>
+          <p class="mock-hint" id="demoMockNote">Нажмите пример. Демо показывает подготовленный ответ, не вызывает модель и не расходует квоту.</p>
         </div>
+        <div class="limits-row"><span>300 / день всего</span><span>25 / день на браузер</span><span>10 / час на браузер</span><span>пауза 5 с</span><span>очередь 3</span></div>
       </div>
       <div class="slide-notes" hidden>Демо — подготовленные примеры, не генерация. Лимиты защищают локальную модель от перегрузки; их можно изменить в .env.</div>
     </section>
 
     <section class="slide" data-title="База задач" aria-hidden="true">
       <div class="slide-inner">
-        <p class="slide-kicker">отдельный режим · ветка task-db</p>
-        <h2>Без нейросети: база задач</h2>
-        <div class="two-col">
-          <div>
-            <p class="lead">Отдельная версия без Ollama и внешних API. Запрос сравнивается с корпусом задач, решение берётся из базы.</p>
-            <div class="query-demo"><span>Запрос:</span><strong>«Даны два числа. Найдите сумму»</strong></div>
-            <div class="match-demo"><span>Сумма двух чисел</span><strong>76%</strong><small>высокая похожесть</small></div>
-            <div class="links-row"><a class="ctl" href="/tasks/" target="_blank" rel="noopener noreferrer">Открыть базу →</a><a class="ctl" href="https://github.com/Clawperla/cpp-solver/tree/task-db" target="_blank" rel="noopener noreferrer">Ветка task-db ↗</a></div>
-          </div>
-          <article class="panel-card"><span class="icon">⌕</span><h3>Как ищет</h3><ul><li>нормализация и стемминг;</li><li>TF-IDF и косинусная близость;</li><li>бонус за название и теги;</li><li>18 оригинальных задач;</li><li>без вызовов модели и без интернета.</li></ul></article>
+        <p class="slide-kicker">живой фрагмент · ветка task-db</p>
+        <h2>Без нейросети: поиск по базе</h2>
+        <div class="db-mock">
+          <div class="db-search"><input id="dbQuery" type="text" value="Даны два числа. Найдите сумму" aria-label="Запрос"><button type="button" id="dbSearch">Найти</button></div>
+          <div class="db-results" id="dbResults"></div>
+          <p class="micro">18 оригинальных задач. TF-IDF + косинус, бонус за название и теги. Если похожей задачи нет — база не придумывает решение.</p>
+          <div class="links-row"><a class="ctl" href="/tasks/" target="_blank" rel="noopener noreferrer">Открыть базу →</a><a class="ctl" href="https://github.com/Clawperla/cpp-solver/tree/task-db" target="_blank" rel="noopener noreferrer">Ветка task-db ↗</a></div>
         </div>
       </div>
-      <div class="slide-notes" hidden>Отдельная база задач: самостоятельный каталог. Поиск — TF-IDF; если похожей задачи нет, он не придумывает решение.</div>
+      <div class="slide-notes" hidden>Отдельная база задач: самостоятельный каталог. Поиск по тексту, без вызовов модели. В облаке доступна по адресу /tasks/.</div>
     </section>
 
     <section class="slide" data-title="Ограничения" aria-hidden="true">
@@ -242,7 +397,7 @@ int main() {
         <p class="slide-kicker">что важно понимать</p>
         <h2>Сильные стороны и границы</h2>
         <div class="grid-2">
-          <article class="panel-card"><span class="icon">✓</span><h3>Сильные стороны</h3><ul><li>локальный режим без ключа;</li><li>понятный интерфейс и объяснения;</li><li>проверка кода и редактор;</li><li>работа в браузере, localStorage;</li><li>отдельная база задач без ИИ.</li></ul></article>
+          <article class="panel-card"><span class="icon">✓</span><h3>Сильные стороны</h3><ul><li>локальный режим без ключа;</li><li>понятный интерфейс и объяснения;</li><li>проверка кода и редактор;</li><li>история, экспорт, туториал;</li><li>отдельная база задач без ИИ.</li></ul></article>
           <article class="panel-card"><span class="icon">!</span><h3>Границы</h3><ul><li>Pollinations и Judge0 — внешние сервисы;</li><li>локальная 3B-модель ошибается на сложных задачах;</li><li>Windows-компилятор без bubblewrap;</li><li>встроенной авторизации нет;</li><li>облачная версия — урезанная, без Ollama.</li></ul></article>
         </div>
         <p class="big-quote small">Честные ограничения — часть корректной демонстрации.</p>
@@ -261,7 +416,7 @@ int main() {
           <a class="ctl" href="https://clawperla.github.io/tasks/" target="_blank" rel="noopener noreferrer">База задач ↗</a>
           <a class="ctl" href="https://github.com/Clawperla/cpp-solver" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         </div>
-        <p class="final-meta">Дунай Кирилл · версия <span class="version-tag">0.12.0</span> · <a href="https://github.com/Clawperla/cpp-solver/tree/task-db" target="_blank" rel="noopener noreferrer">ветка task-db ↗</a></p>
+        <p class="final-meta">Дунай Кирилл · версия <span class="version-tag">0.13.0</span> · <a href="https://github.com/Clawperla/cpp-solver/tree/task-db" target="_blank" rel="noopener noreferrer">ветка task-db ↗</a></p>
       </div>
       <div class="slide-notes" hidden>Спасибо. Готов ответить на вопросы. Ссылки на основную версию, облачную сборку, базу задач и репозиторий — на экране.</div>
     </section>
@@ -270,7 +425,7 @@ int main() {
   <footer class="deck-nav">
     <button type="button" class="deck-arrow" id="prevBtn" aria-label="Предыдущий слайд">←</button>
     <div class="progress-track" aria-hidden="true"><span id="progressFill"></span></div>
-    <span class="slide-counter" id="slideCounter">1 / 14</span>
+    <span class="slide-counter" id="slideCounter">1 / 18</span>
     <button type="button" class="deck-arrow" id="nextBtn" aria-label="Следующий слайд">→</button>
     <span class="deck-hint">← → / Space · F — экран · N — заметки · T — тема</span>
   </footer>

@@ -2,6 +2,14 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# Поддержать локальный .env с путём к хранилищу Ollama (например, вне home).
+if [ -z "${OLLAMA_MODELS:-}" ] && [ -f .env ]; then
+  ENV_OLLAMA_MODELS="$(sed -n 's/^OLLAMA_MODELS=//p' .env | tail -n 1)"
+  if [ -n "$ENV_OLLAMA_MODELS" ]; then
+    export OLLAMA_MODELS="$ENV_OLLAMA_MODELS"
+  fi
+fi
+
 MODEL_NAME="${OLLAMA_MODEL:-qwen2.5-coder:3b}"
 MODEL_FILE="${MODEL_FILE:-.tools/models/qwen2.5-coder-3b-instruct-q4_k_m.gguf}"
 MODEL_URL="${MODEL_URL:-https://modelscope.cn/models/Qwen/Qwen2.5-Coder-3B-Instruct-GGUF/resolve/master/qwen2.5-coder-3b-instruct-q4_k_m.gguf}"

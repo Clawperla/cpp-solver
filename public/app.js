@@ -967,12 +967,15 @@
     const isBuiltin = provider.id === 'builtin';
     const isKeyless = provider.keyless === true;
     const ready = hasKeyFor(provider);
+    const builtinReason = state.config?.builtin?.reason || '';
 
     els.keyStatus.classList.toggle('is-ready', ready);
     if (isBuiltin) {
       els.keyStatusText.textContent = provider.available
         ? `Встроенный доступ · ${provider.defaultModel}`
-        : 'Встроенный доступ · недоступен';
+        : builtinReason === 'model-missing'
+          ? 'Встроенный доступ · нет модели'
+          : 'Встроенный доступ · недоступен';
       els.keyStatus.setAttribute(
         'aria-label',
         provider.available ? 'Встроенная локальная модель готова' : 'Встроенная модель не запущена',
@@ -999,12 +1002,16 @@
           ? 'Бесплатный API'
           : 'Время зависит от модели'
       : isBuiltin
-        ? 'Модель не запущена'
+        ? builtinReason === 'model-missing'
+          ? 'Модель не установлена'
+          : 'Модель не запущена'
         : 'Сначала добавьте ключ';
     els.setupBar.hidden = ready || state.busy;
     if (!ready) {
       els.setupText.textContent = isBuiltin
-        ? 'Встроенная модель не запущена. Запустите Ollama, выберите Pollinations или добавьте свой ключ.'
+        ? builtinReason === 'model-missing'
+          ? 'Модель qwen2.5-coder:3b не импортирована. Запустите setup-model.sh (или setup-model.ps1), затем обновите страницу.'
+          : 'Встроенная модель не запущена. Запустите Ollama, выберите Pollinations или добавьте свой ключ.'
         : 'Для решения задач выберите провайдера или добавьте API-ключ.';
     }
     els.setupDemoBtn.hidden = !state.config.demoEnabled;
