@@ -67,3 +67,14 @@ test('интерактивная презентация синхронизиро
   assert.match(presentation, /data-title="Встроенная модель и настройки"/);
   assert.match(presentation, /data-title="Результат: редактор, проверка и экспорт"/);
 });
+
+
+test('портал ведёт на облачные сайты, презентацию, базу задач и локальные версии', () => {
+  const hub = read('public/sites/index.html');
+  assert.match(hub, /https:\/\/clawperla\.github\.io\//);
+  assert.match(hub, /https:\/\/clawperla\.github\.io\/presentation\.html/);
+  assert.match(hub, /https:\/\/clawperla\.github\.io\/tasks\//);
+  assert.match(hub, /http:\/\/localhost:8787\//);
+  assert.match(hub, /http:\/\/localhost:8788\//);
+  assert.match(hub, /application-version" content="0\.16\.0"/);
+});

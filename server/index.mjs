@@ -493,7 +493,8 @@ async function serveStatic(req, res, pathname) {
     return;
   }
 
-  const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+  let relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+  if (relative.endsWith('/')) relative += 'index.html';
   if (!relative || relative.includes('\0')) {
     throw new HTTPError(400, 'Некорректный путь.', 'BAD_PATH');
   }
