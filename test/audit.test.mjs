@@ -63,7 +63,7 @@ test('интерактивная презентация синхронизиро
   assert.match(script, /mockSolveBtn/);
   assert.match(presentation, /site-frame__iframe/);
   assert.match(script, /initSiteFrames/);
-  assert.equal((presentation.match(/<section class="slide/g) || []).length, 18);
-  assert.match(presentation, /data-title="Встроенная нейронка"/);
-  assert.match(presentation, /data-goto="Мини-IDE"/);
+  assert.equal((presentation.match(/<section class="slide/g) || []).length, 15);
+  assert.match(presentation, /data-title="Встроенная модель и настройки"/);
+  assert.match(presentation, /data-title="Результат: редактор, проверка и экспорт"/);
 });

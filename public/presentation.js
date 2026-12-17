@@ -175,6 +175,7 @@ int main() {
     progressFill.style.width = `${((index + 1) / slides.length) * 100}%`;
     updateNotes();
     stage.scrollTop = 0;
+    if (slides[index]) slides[index].scrollTop = 0;
     if (hash) {
       try { history.replaceState(null, '', `#slide-${index + 1}`); } catch { /* ignore */ }
     }
@@ -283,6 +284,7 @@ int main() {
   }
 
   function initSettings() {
+    if (!$('#mockProvider')) return;
     const provider = $('#mockProvider');
     const model = $('#mockModel');
     const keyField = $('#mockKeyField');
@@ -343,6 +345,7 @@ int main() {
   }
 
   function initEditor() {
+    if (!$('#editorMockCode')) return;
     const code = $('#editorMockCode');
     const numbers = $('#editorMockNumbers');
     const input = $('#editorMockInput');
@@ -399,6 +402,7 @@ int main() {
   }
 
   function initCompile() {
+    if (!$('#compileInput')) return;
     const input = $('#compileInput');
     const output = $('#compileOutput');
     const stdout = $('#compileStdout');
@@ -437,6 +441,7 @@ int main() {
   }
 
   function initHistory() {
+    if (!$('#historyMockList')) return;
     const list = $('#historyMockList');
     const detail = $('#historyMockDetail');
     let activeId = HISTORY_DATA[0]?.id;
@@ -498,6 +503,7 @@ int main() {
   }
 
   function initExport() {
+    if (!$('#exportCode')) return;
     const code = $('#exportCode');
     const explanation = 'Программа читает два числа и выводит сумму. long long защищает от переполнения.';
     $('#exportCopyCode').addEventListener('click', () => copyText(code.textContent, 'Код скопирован'));
@@ -633,6 +639,7 @@ int main() {
   }
 
   function initLocalAi() {
+    if (!$('#localAiCheck')) return;
     const button = $('#localAiCheck');
     const status = $('#localAiStatus');
     button.addEventListener('click', () => {
@@ -647,10 +654,61 @@ int main() {
     });
   }
 
+  function isFieldTarget(target) {
+    if (!target || typeof target.closest !== 'function') return false;
+    return Boolean(target.closest('input, textarea, select, [contenteditable]') || target.isContentEditable);
+  }
+
+  function handleDeckKey(event) {
+    if (isFieldTarget(event.target)) return;
+    if (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ') {
+      event.preventDefault();
+      next();
+    } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+      event.preventDefault();
+      prev();
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      setSlide(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      setSlide(slides.length - 1);
+    } else if (event.key.toLowerCase() === 'f') {
+      $('#fullscreenBtn').click();
+    } else if (event.key.toLowerCase() === 'n') {
+      notesBtn.click();
+    } else if (event.key.toLowerCase() === 't') {
+      $('#themeBtn').click();
+    } else if (event.key === 'Escape' && !notesPanel.hidden) {
+      notesPanel.hidden = true;
+      notesBtn.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  function bindFrameKeys(frame) {
+    try {
+      const doc = frame.contentDocument;
+      if (!doc || !doc.documentElement || doc.documentElement.dataset.deckKeys) return;
+      doc.documentElement.dataset.deckKeys = 'true';
+      doc.addEventListener('keydown', handleDeckKey, true);
+      doc.addEventListener('focusin', () => {
+        const active = slides[index];
+        if (active) active.scrollTop = 0;
+      }, true);
+    } catch {
+      // Cross-origin iframe (local task DB) forwards keys via postMessage.
+    }
+  }
+
   function initSiteFrames() {
-    if (location.port !== '8787') return;
-    $$('iframe[data-view="db"]').forEach((frame) => {
-      frame.src = `${location.protocol}//${location.hostname}:8788/`;
+    if (location.port === '8787') {
+      $$('iframe[data-view="db"]').forEach((frame) => {
+        frame.src = `${location.protocol}//${location.hostname}:8788/`;
+      });
+    }
+    $$('iframe.site-frame__iframe').forEach((frame) => {
+      bindFrameKeys(frame);
+      frame.addEventListener('load', () => bindFrameKeys(frame));
     });
   }
 
@@ -679,33 +737,14 @@ int main() {
       } catch { showToast('Полноэкранный режим недоступен'); }
     });
 
-    document.addEventListener('keydown', (event) => {
-      const target = event.target;
-      const inField = target && (target.closest('input, textarea, select, [contenteditable]') || target.isContentEditable);
-      if (inField) return;
-      const interactive = target && target.closest('button, a');
-      if (event.key === 'ArrowRight' || event.key === 'PageDown' || (event.key === ' ' && !interactive)) {
-        event.preventDefault();
-        next();
-      } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
-        event.preventDefault();
-        prev();
-      } else if (event.key === 'Home') {
-        event.preventDefault();
-        setSlide(0);
-      } else if (event.key === 'End') {
-        event.preventDefault();
-        setSlide(slides.length - 1);
-      } else if (event.key.toLowerCase() === 'f') {
-        $('#fullscreenBtn').click();
-      } else if (event.key.toLowerCase() === 'n') {
-        notesBtn.click();
-      } else if (event.key.toLowerCase() === 't') {
-        $('#themeBtn').click();
-      } else if (event.key === 'Escape' && !notesPanel.hidden) {
-        notesPanel.hidden = true;
-        notesBtn.setAttribute('aria-expanded', 'false');
-      }
+    document.addEventListener('keydown', handleDeckKey);
+    window.addEventListener('message', (event) => {
+      if (!event.data || event.data.type !== 'cpp-solver-deck-key') return;
+      const fromFrame = $$('iframe.site-frame__iframe').some((frame) => {
+        try { return frame.contentWindow === event.source; } catch { return false; }
+      });
+      if (!fromFrame) return;
+      handleDeckKey({ key: event.data.key, target: null, preventDefault() {} });
     });
 
     stage.addEventListener('touchstart', (event) => {
