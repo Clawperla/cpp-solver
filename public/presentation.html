@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="application-version" content="0.13.1">
+  <meta name="application-version" content="0.13.2">
   <meta name="description" content="Интерактивная презентация C++ Solver: все функции сайта, живые фрагменты интерфейса и технические подробности.">
   <title>C++ Solver — интерактивная презентация</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/presentation.css?v=0.13.1">
-  <script src="/vendor/highlight.min.js?v=0.13.1" defer></script>
-  <script src="/presentation.js?v=0.13.1" defer></script>
+  <link rel="stylesheet" href="/presentation.css?v=0.13.2">
+  <script src="/vendor/highlight.min.js?v=0.13.2" defer></script>
+  <script src="/presentation.js?v=0.13.2" defer></script>
 </head>
 <body class="deck">
   <header class="deck-bar">
@@ -17,7 +17,7 @@
       <span class="deck-brand-mark" aria-hidden="true">&lt;/&gt;</span>
       <span><strong>C++ Solver</strong><small>презентация проекта</small></span>
     </a>
-    <div class="deck-meta">Дунай Кирилл · <span class="version-tag">v0.13.1</span></div>
+    <div class="deck-meta">Дунай Кирилл · <span class="version-tag">v0.13.2</span></div>
     <div class="deck-controls">
       <button type="button" class="deck-control" id="notesBtn" aria-controls="notesPanel" aria-expanded="false">Заметки <kbd>N</kbd></button>
       <button type="button" class="deck-control" id="themeBtn" title="Переключить тему">Тема <kbd>T</kbd></button>
@@ -88,7 +88,6 @@ int main() {
           <button type="button" class="feature-tile" data-goto="Приватность"><strong>Приватность</strong><span>куда уходят данные</span><i>→</i></button>
           <button type="button" class="feature-tile" data-goto="Linux и Windows"><strong>Linux и Windows</strong><span>установка · компилятор · модель</span><i>→</i></button>
           <button type="button" class="feature-tile" data-goto="Офлайн"><strong>Офлайн</strong><span>Ollama + локальный g++</span><i>→</i></button>
-          <button type="button" class="feature-tile" data-goto="Демо-режим и лимиты"><strong>Демо и лимиты</strong><span>подготовленные примеры</span><i>→</i></button>
           <button type="button" class="feature-tile" data-goto="База задач"><strong>База задач</strong><span>TF-IDF без нейросети</span><i>→</i></button>
           <button type="button" class="feature-tile" data-goto="Архитектура"><strong>Архитектура</strong><span>браузер → сервер → модель</span><i>→</i></button>
         </div>
@@ -118,7 +117,7 @@ int main() {
         <p class="slide-kicker">живой фрагмент · запросы не отправляются</p>
         <h2>Форма условия и ответ</h2>
         <div class="site-mock" id="siteMock">
-          <div class="mock-bar"><span class="status-dot"></span><strong>C++</strong><span class="mock-status">интерактивный макет</span><span class="mock-version">v0.13.1</span></div>
+          <div class="mock-bar"><span class="status-dot"></span><strong>C++</strong><span class="mock-status">интерактивный макет</span><span class="mock-version">v0.13.2</span></div>
           <div class="mock-body">
             <div class="mock-composer">
               <label for="mockProblem">Условие задачи</label>
@@ -383,20 +382,6 @@ int main() {
       <div class="slide-notes" hidden>Для полного офлайна нужны Ollama с моделью и локальный g++. Windows поддерживает нативный w64devkit без WSL и Docker, но без bubblewrap-изоляции.</div>
     </section>
 
-    <section class="slide" data-title="Демо-режим и лимиты" aria-hidden="true">
-      <div class="slide-inner">
-        <p class="slide-kicker">живой фрагмент · демо</p>
-        <h2>Демо — это не модель</h2>
-        <div class="demo-mock">
-          <div class="demo-buttons"><button type="button" data-demo-task="sum">A + B</button><button type="button" data-demo-task="palindrome">Палиндром</button><button type="button" data-demo-task="gcd">НОД</button></div>
-          <pre class="demo-mock-code"><code class="language-cpp" id="demoMockCode"></code></pre>
-          <p class="mock-hint" id="demoMockNote">Нажмите пример. Демо показывает подготовленный ответ, не вызывает модель и не расходует квоту.</p>
-        </div>
-        <div class="limits-row"><span>300 / день всего</span><span>25 / день на браузер</span><span>10 / час на браузер</span><span>пауза 5 с</span><span>очередь 3</span></div>
-      </div>
-      <div class="slide-notes" hidden>Демо — подготовленные примеры, не генерация. Лимиты защищают локальную модель от перегрузки; их можно изменить в .env.</div>
-    </section>
-
     <section class="slide" data-title="База задач" aria-hidden="true">
       <div class="slide-inner">
         <p class="slide-kicker">живой фрагмент · ветка task-db</p>
@@ -435,7 +420,7 @@ int main() {
           <a class="ctl" href="https://clawperla.github.io/tasks/" target="_blank" rel="noopener noreferrer">База задач ↗</a>
           <a class="ctl" href="https://github.com/Clawperla/cpp-solver" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         </div>
-        <p class="final-meta">Дунай Кирилл · версия <span class="version-tag">0.13.1</span> · <a href="https://github.com/Clawperla/cpp-solver/tree/task-db" target="_blank" rel="noopener noreferrer">ветка task-db ↗</a></p>
+        <p class="final-meta">Дунай Кирилл · версия <span class="version-tag">0.13.2</span> · <a href="https://github.com/Clawperla/cpp-solver/tree/task-db" target="_blank" rel="noopener noreferrer">ветка task-db ↗</a></p>
       </div>
       <div class="slide-notes" hidden>Спасибо. Готов ответить на вопросы. Ссылки на основную версию, облачную сборку, базу задач и репозиторий — на экране.</div>
     </section>
@@ -444,7 +429,7 @@ int main() {
   <footer class="deck-nav">
     <button type="button" class="deck-arrow" id="prevBtn" aria-label="Предыдущий слайд">←</button>
     <div class="progress-track" aria-hidden="true"><span id="progressFill"></span></div>
-    <span class="slide-counter" id="slideCounter">1 / 19</span>
+    <span class="slide-counter" id="slideCounter">1 / 18</span>
     <button type="button" class="deck-arrow" id="nextBtn" aria-label="Следующий слайд">→</button>
     <span class="deck-hint">← → / Space · F — экран · N — заметки · T — тема</span>
   </footer>

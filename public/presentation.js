@@ -573,23 +573,6 @@ int main() {
     refresh();
   }
 
-  function initDemo() {
-    const code = $('#demoMockCode');
-    const note = $('#demoMockNote');
-    const labels = { sum: 'A + B', palindrome: 'Палиндром', gcd: 'НОД' };
-    $$('[data-demo-task]').forEach((button) => {
-      button.addEventListener('click', () => {
-        $$('[data-demo-task]').forEach((item) => item.classList.toggle('is-active', item === button));
-        const task = button.dataset.demoTask;
-        code.textContent = DEMO_TASKS[task].code;
-        highlight(code);
-        note.textContent = `«${labels[task]}» — подготовленный пример. Модель не вызывалась, квота не расходуется.`;
-      });
-    });
-    code.textContent = DEMO_TASKS.sum.code;
-    highlight(code);
-  }
-
   function initDb() {
     const query = $('#dbQuery');
     const results = $('#dbResults');
@@ -758,7 +741,6 @@ int main() {
     initPrivacy();
     initPlatform();
     initOffline();
-    initDemo();
     initDb();
     initControls();
     setSlide(initial, { hash: false });
