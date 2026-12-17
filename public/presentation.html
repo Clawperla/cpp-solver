@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="application-version" content="0.16.0">
+  <meta name="application-version" content="0.17.0">
   <meta name="description" content="Интерактивная презентация C++ Solver: все функции сайта, живые фрагменты интерфейса и технические подробности.">
   <title>C++ Solver — интерактивная презентация</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/presentation.css?v=0.16.0">
-  <script src="/vendor/highlight.min.js?v=0.16.0" defer></script>
-  <script src="/presentation.js?v=0.16.0" defer></script>
+  <link rel="stylesheet" href="/presentation.css?v=0.17.0">
+  <script src="/vendor/highlight.min.js?v=0.17.0" defer></script>
+  <script src="/presentation.js?v=0.17.0" defer></script>
 </head>
 <body class="deck">
   <header class="deck-bar">
-    <a class="deck-brand" href="/" aria-label="C++ Solver, открыть сайт">
+    <a class="deck-brand" href="/solver/" aria-label="C++ Solver, открыть сайт">
       <span class="deck-brand-mark" aria-hidden="true">&lt;/&gt;</span>
       <span><strong>C++ Solver</strong><small>презентация проекта</small></span>
     </a>
-    <div class="deck-meta">Дунай Кирилл · <span class="version-tag">v0.16.0</span></div>
+    <div class="deck-meta">Дунай Кирилл · <span class="version-tag">v0.17.0</span></div>
     <div class="deck-controls">
       <button type="button" class="deck-control" id="notesBtn" aria-controls="notesPanel" aria-expanded="false">Заметки <kbd>N</kbd></button>
       <button type="button" class="deck-control" id="themeBtn" title="Переключить тему">Тема <kbd>T</kbd></button>
@@ -34,8 +34,8 @@
           <p class="title-lead">Условие задачи → код на C++17 → объяснение → проверка запуском.</p>
           <p class="title-sub">Локальная модель, бесплатный облачный резерв, мини-IDE и понятная история решений.</p>
           <div class="title-actions">
-            <a class="ctl ctl-primary" href="/">Открыть сайт →</a>
-            <a class="ctl" href="/sites/">Все сайты ↗</a>
+            <a class="ctl ctl-primary" href="/solver/">Открыть сайт →</a>
+            <a class="ctl" href="/">Все сайты ↗</a>
             <a class="ctl" href="https://github.com/Clawperla/cpp-solver" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </div>
         </div>
@@ -114,9 +114,9 @@ int main() {
       <div class="slide-inner">
         <p class="slide-kicker">живой фрагмент · настоящий интерфейс сайта</p>
         <h2>Форма условия и ответ</h2>
-        <div class="site-frame"><iframe class="site-frame__iframe" data-view="solution" src="/?embed=solution" loading="lazy" title="Решение задачи — интерфейс сайта"></iframe></div>
+        <div class="site-frame"><iframe class="site-frame__iframe" data-view="solution" src="/solver/?embed=solution" loading="lazy" title="Решение задачи — интерфейс сайта"></iframe></div>
         <div class="site-mock" id="siteMock" hidden>
-          <div class="mock-bar"><span class="status-dot"></span><strong>C++</strong><span class="mock-status">интерактивный макет</span><span class="mock-version">v0.16.0</span></div>
+          <div class="mock-bar"><span class="status-dot"></span><strong>C++</strong><span class="mock-status">интерактивный макет</span><span class="mock-version">v0.17.0</span></div>
           <div class="mock-body">
             <div class="mock-composer">
               <label for="mockProblem">Условие задачи</label>
@@ -159,8 +159,8 @@ int main() {
       <div class="slide-inner">
         <p class="slide-kicker">живой экран сайта · Ollama и провайдеры</p>
         <h2>Встроенная модель и настройки</h2>
-        <div class="site-frame"><iframe class="site-frame__iframe" data-view="local" src="/?embed=local" loading="lazy" title="Встроенная модель и настройки — интерфейс сайта"></iframe></div>
-        <p class="warning-inline"><strong>Только локальная версия.</strong> На GitHub Pages локальной Ollama нет — облачная страница использует Pollinations. Запускайте <code>http://localhost:8787</code>.</p>
+        <div class="site-frame"><iframe class="site-frame__iframe" data-view="local" src="/solver/?embed=local" loading="lazy" title="Встроенная модель и настройки — интерфейс сайта"></iframe></div>
+        <p class="warning-inline"><strong>Только локальная версия.</strong> На GitHub Pages локальной Ollama нет — облачная страница использует Pollinations. Запускайте <code>http://localhost:8787/solver/</code>.</p>
         <p class="micro">Ollama — локально и без ключа. Pollinations — бесплатно, но внешний сервис. BYOK — свой ключ. Провайдер, модель, стиль и тема сохраняются в браузере.</p>
       </div>
       <div class="slide-notes" hidden>Один экран настроек: встроенная Ollama, Pollinations, BYOK, модель, стиль и тема. Выбор сохраняется в браузере. Встроенная модель есть только в локальной версии; в облаке используется Pollinations.</div>
@@ -170,7 +170,7 @@ int main() {
       <div class="slide-inner">
         <p class="slide-kicker">живой экран сайта · код и действия</p>
         <h2>Результат: редактор, проверка и экспорт</h2>
-        <div class="site-frame"><iframe class="site-frame__iframe" data-view="editor" src="/?embed=editor" loading="lazy" title="Результат, редактор, проверка и экспорт — интерфейс сайта"></iframe></div>
+        <div class="site-frame"><iframe class="site-frame__iframe" data-view="editor" src="/solver/?embed=editor" loading="lazy" title="Результат, редактор, проверка и экспорт — интерфейс сайта"></iframe></div>
         <div class="warning-inline"><strong>Проверка:</strong> локальный <code>g++</code> + bubblewrap на Linux, нативный <code>g++</code> на Windows, Judge0 как резерв. Экспорт — <code>.cpp</code>, печать/PDF, копирование объяснения.</div>
         <p class="micro">Один экран результата: редактирование с подсветкой, «Проверить», «Скопировать», «Скачать .cpp», «Печать / PDF».</p>
       </div>
@@ -181,7 +181,7 @@ int main() {
       <div class="slide-inner">
         <p class="slide-kicker">живой экран сайта · localStorage</p>
         <h2>История решений</h2>
-        <div class="site-frame"><iframe class="site-frame__iframe" data-view="history" src="/?embed=history" loading="lazy" title="История — интерфейс сайта"></iframe></div>
+        <div class="site-frame"><iframe class="site-frame__iframe" data-view="history" src="/solver/?embed=history" loading="lazy" title="История — интерфейс сайта"></iframe></div>
         <p class="micro">Последние 30 решений хранятся в браузере: задача, код, объяснение, провайдер и время. Нажмите на запись, чтобы вернуть её.</p>
       </div>
       <div class="slide-notes" hidden>История хранится в localStorage. В презентации показаны демонстрационные записи; на сайте здесь ваши последние решения.</div>
@@ -191,7 +191,7 @@ int main() {
       <div class="slide-inner">
         <p class="slide-kicker">живой фрагмент · онбординг</p>
         <h2>Туториал под уровень</h2>
-        <div class="site-frame"><iframe class="site-frame__iframe" data-view="tutorial" src="/?embed=tutorial" loading="lazy" title="Туториал — интерфейс сайта"></iframe></div>
+        <div class="site-frame"><iframe class="site-frame__iframe" data-view="tutorial" src="/solver/?embed=tutorial" loading="lazy" title="Туториал — интерфейс сайта"></iframe></div>
         <div class="tutorial-mock" hidden>
           <div class="tutorial-skills" role="group" aria-label="Уровень владения компьютером">
             <button type="button" data-tut-skill="novice">Почти не пользуюсь</button>
@@ -301,13 +301,13 @@ int main() {
         <h1>Спасибо.</h1>
         <p class="title-lead">C++ Solver — локальный ИИ-решатель, который показывает не только ответ, но и объяснение, проверку и ограничения.</p>
         <div class="final-links">
-          <a class="ctl ctl-primary" href="/" target="_blank" rel="noopener noreferrer">Сайт →</a>
-          <a class="ctl" href="https://clawperla.github.io/" target="_blank" rel="noopener noreferrer">Облачная версия ↗</a>
+          <a class="ctl ctl-primary" href="/solver/" target="_blank" rel="noopener noreferrer">Сайт →</a>
+          <a class="ctl" href="https://clawperla.github.io/solver/" target="_blank" rel="noopener noreferrer">Облачная версия ↗</a>
           <a class="ctl" href="https://clawperla.github.io/tasks/" target="_blank" rel="noopener noreferrer">База задач ↗</a>
-          <a class="ctl" href="/sites/">Все сайты ↗</a>
+          <a class="ctl" href="/">Все сайты ↗</a>
           <a class="ctl" href="https://github.com/Clawperla/cpp-solver" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         </div>
-        <p class="final-meta">Дунай Кирилл · версия <span class="version-tag">0.16.0</span> · <a href="https://github.com/Clawperla/cpp-solver/tree/task-db" target="_blank" rel="noopener noreferrer">ветка task-db ↗</a></p>
+        <p class="final-meta">Дунай Кирилл · версия <span class="version-tag">0.17.0</span> · <a href="https://github.com/Clawperla/cpp-solver/tree/task-db" target="_blank" rel="noopener noreferrer">ветка task-db ↗</a></p>
       </div>
       <div class="slide-notes" hidden>Спасибо. Готов ответить на вопросы. Ссылки на основную версию, облачную сборку, базу задач и репозиторий — на экране.</div>
     </section>

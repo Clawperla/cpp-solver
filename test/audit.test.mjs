@@ -5,7 +5,7 @@ import { APP_VERSION } from '../server/config.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (relative) => fs.readFileSync(new URL(relative, root), 'utf8');
-const html = read('public/index.html');
+const html = read('public/solver/index.html');
 const app = read('public/app.js');
 const readme = read('README.md');
 const docs = read('docs/ARCHITECTURE.md');
@@ -69,12 +69,11 @@ test('интерактивная презентация синхронизиро
 });
 
 
-test('портал ведёт на облачные сайты, презентацию, базу задач и локальные версии', () => {
-  const hub = read('public/sites/index.html');
-  assert.match(hub, /https:\/\/clawperla\.github\.io\//);
-  assert.match(hub, /https:\/\/clawperla\.github\.io\/presentation\.html/);
-  assert.match(hub, /https:\/\/clawperla\.github\.io\/tasks\//);
-  assert.match(hub, /http:\/\/localhost:8787\//);
-  assert.match(hub, /http:\/\/localhost:8788\//);
-  assert.match(hub, /application-version" content="0\.16\.0"/);
+test('корневой портал ведёт на решатель, презентацию и базу задач без локальных ссылок', () => {
+  const hub = read('public/index.html');
+  assert.match(hub, /href="\/solver\/"/);
+  assert.match(hub, /href="\/presentation\.html"/);
+  assert.match(hub, /href="\/tasks\/"/);
+  assert.doesNotMatch(hub, /localhost|8787|8788/);
+  assert.match(hub, new RegExp(`application-version" content="${APP_VERSION}"`));
 });

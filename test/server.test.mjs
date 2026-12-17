@@ -186,7 +186,7 @@ test('отдаёт конфигурацию без секретов и HTML-ст
   assert.ok(!configText.includes('server-key'));
   assert.ok(!configText.includes('GEMINI_API_KEY'));
 
-  const page = await fetch(`${baseUrl}/`);
+  const page = await fetch(`${baseUrl}/solver/`);
   assert.equal(page.status, 200);
   assert.match(page.headers.get('content-type') || '', /text\/html/);
   const html = await page.text();
