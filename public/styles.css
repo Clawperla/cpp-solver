@@ -4258,3 +4258,20 @@ html.tour-open {
   background: var(--accent);
   color: #fff;
 }
+
+/* Embedded examples for the presentation */
+html.embed-mode .site-footer,
+html.embed-mode .privacy-banner,
+html.embed-mode .hosted-notice {
+  display: none !important;
+}
+html.embed-mode:not([data-embed-view="tutorial"]) .site-header,
+html.embed-mode:not([data-embed-view="tutorial"]) .hero {
+  display: none !important;
+}
+html.embed-mode[data-embed-view="editor"] .composer,
+html.embed-mode[data-embed-view="check"] .composer,
+html.embed-mode[data-embed-view="export"] .composer,
+html.embed-mode[data-embed-view="result"] .composer {
+  display: none !important;
+}

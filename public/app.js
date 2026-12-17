@@ -2625,6 +2625,75 @@
     });
   }
 
+  const EMBED_HISTORY = [
+    {
+      problem: TUTORIAL_DEMO.problem,
+      code: TUTORIAL_DEMO.code,
+      explanation: TUTORIAL_DEMO.explanation,
+      provider: { id: 'demo', label: 'Демо-режим', short: 'Демо' },
+      model: 'подготовленный пример',
+      mode: 'demo',
+      explanationLevel: 'detailed',
+      createdAt: Date.now() - 12 * 60 * 1000,
+    },
+    {
+      problem: 'Проверьте, является ли слово палиндромом.',
+      code: '#include <iostream>\n#include <string>\n#include <algorithm>\n\nint main() {\n    std::string s;\n    if (std::cin >> s) {\n        std::string r = s;\n        std::reverse(r.begin(), r.end());\n        std::cout << (s == r ? "YES" : "NO") << \'\\n\';\n    }\n    return 0;\n}\n',
+      explanation: 'Разворачиваем строку и сравниваем с исходной.',
+      provider: { id: 'builtin', label: 'Встроенный доступ', short: 'Встроенный' },
+      model: 'qwen2.5-coder:3b',
+      mode: 'ai',
+      explanationLevel: 'brief',
+      createdAt: Date.now() - 2 * 60 * 60 * 1000,
+    },
+    {
+      problem: 'Найдите наибольший общий делитель двух чисел.',
+      code: '#include <iostream>\n\nint main() {\n    long long a, b;\n    if (std::cin >> a >> b) {\n        while (b != 0) {\n            long long t = a % b;\n            a = b;\n            b = t;\n        }\n        std::cout << a << "\\n";\n    }\n    return 0;\n}\n',
+      explanation: 'Алгоритм Евклида: заменяем пару остатком, пока второе число не станет нулём.',
+      provider: { id: 'builtin', label: 'Встроенный доступ', short: 'Встроенный' },
+      model: 'qwen2.5-coder:3b',
+      mode: 'ai',
+      explanationLevel: 'detailed',
+      createdAt: Date.now() - 4 * 60 * 60 * 1000,
+    },
+  ];
+
+  function initEmbed(view) {
+    document.documentElement.classList.add('embed-mode');
+    document.documentElement.dataset.embedView = view;
+
+    if (view === 'solution') {
+      fillExample('sum');
+      return;
+    }
+    if (view === 'settings' || view === 'local') {
+      openSettings();
+      if (view === 'local' && state.draft) {
+        const builtin = getProvider('builtin');
+        if (builtin) {
+          state.draft.provider = 'builtin';
+          state.draft.model = builtin.defaultModel;
+          syncDialogFields();
+        }
+      }
+      return;
+    }
+    if (view === 'history') {
+      state.history = EMBED_HISTORY.map(normalizeHistoryItem).filter(Boolean);
+      openHistory();
+      return;
+    }
+    if (view === 'tutorial') {
+      openTourFromButton();
+      return;
+    }
+    if (['editor', 'check', 'export', 'result'].includes(view)) {
+      ensureTourDemo();
+      if (view === 'editor') startCodeEdit();
+      if (view === 'check') handleCheckClick();
+    }
+  }
+
   async function init() {
     cacheElements();
     loadStoredSettings();
@@ -2640,6 +2709,11 @@
     updateExplanationButtons();
     updateCharCount();
     await loadConfig();
+    const embedView = new URLSearchParams(window.location.search).get('embed');
+    if (embedView) {
+      initEmbed(embedView);
+      return;
+    }
     maybeShowOnboarding();
   }
 

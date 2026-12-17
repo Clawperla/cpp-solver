@@ -647,6 +647,13 @@ int main() {
     });
   }
 
+  function initSiteFrames() {
+    if (location.port !== '8787') return;
+    $$('iframe[data-view="db"]').forEach((frame) => {
+      frame.src = `${location.protocol}//${location.hostname}:8788/`;
+    });
+  }
+
   function initControls() {
     $('#prevBtn').addEventListener('click', prev);
     $('#nextBtn').addEventListener('click', next);
@@ -739,6 +746,7 @@ int main() {
     initExport();
     initTutorial();
     initPrivacy();
+    initSiteFrames();
     initPlatform();
     initOffline();
     initDb();

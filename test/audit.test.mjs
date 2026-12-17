@@ -21,6 +21,8 @@ test('версия синхронизирована в server, HTML, README и p
 
 test('в статическом HTML и README есть явное предупреждение о Pollinations и Judge0', () => {
   assert.match(html, /id="privacyBanner"[^>]*hidden/);
+  assert.match(html, /embed-init\.js/);
+  assert.match(read('public/styles.css'), /html\.embed-mode/);
   assert.match(html, /id="privacyText"/);
   assert.match(html, /Pollinations/);
   assert.match(html, /Judge0/);
@@ -59,6 +61,8 @@ test('интерактивная презентация синхронизиро
   assert.match(script, /data-arch/);
   assert.match(script, /notesPanel/);
   assert.match(script, /mockSolveBtn/);
+  assert.match(presentation, /site-frame__iframe/);
+  assert.match(script, /initSiteFrames/);
   assert.equal((presentation.match(/<section class="slide/g) || []).length, 18);
   assert.match(presentation, /data-title="Встроенная нейронка"/);
   assert.match(presentation, /data-goto="Мини-IDE"/);

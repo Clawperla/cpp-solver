@@ -180,7 +180,7 @@ kbd {
   margin: auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   gap: clamp(14px, 2vh, 24px);
 }
 
@@ -738,3 +738,21 @@ kbd {
 .platform-detail strong { color: var(--ink); }
 .platform-detail code, .platform-grid code { color: var(--accent-2); font-family: var(--mono); font-size: 0.92em; }
 .platform-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+
+/* Real site screens embedded in the presentation */
+.site-frame {
+  position: relative;
+  height: clamp(300px, 45vh, 430px);
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: #f5f4ef;
+  box-shadow: var(--shadow);
+}
+.site-frame__iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #f5f4ef;
+}
