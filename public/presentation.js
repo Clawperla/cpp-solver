@@ -176,6 +176,7 @@ int main() {
     updateNotes();
     stage.scrollTop = 0;
     if (slides[index]) slides[index].scrollTop = 0;
+    setTimeout(() => { if (slides[index]) slides[index].scrollTop = 0; }, 300);
     if (hash) {
       try { history.replaceState(null, '', `#slide-${index + 1}`); } catch { /* ignore */ }
     }
@@ -691,10 +692,13 @@ int main() {
       if (!doc || !doc.documentElement || doc.documentElement.dataset.deckKeys) return;
       doc.documentElement.dataset.deckKeys = 'true';
       doc.addEventListener('keydown', handleDeckKey, true);
-      doc.addEventListener('focusin', () => {
+      const keepTop = () => {
         const active = slides[index];
         if (active) active.scrollTop = 0;
-      }, true);
+      };
+      doc.addEventListener('focusin', keepTop, true);
+      setTimeout(keepTop, 250);
+      setTimeout(keepTop, 1200);
     } catch {
       // Cross-origin iframe (local task DB) forwards keys via postMessage.
     }

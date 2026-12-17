@@ -4275,3 +4275,7 @@ html.embed-mode[data-embed-view="export"] .composer,
 html.embed-mode[data-embed-view="result"] .composer {
   display: none !important;
 }
+
+html.embed-mode .flow {
+  display: none !important;
+}

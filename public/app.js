@@ -1758,7 +1758,7 @@
     els.resetCodeBtn.hidden = false;
     updateCodeLineNumbers();
     refreshEditorHighlight();
-    els.codeEditor.focus();
+    els.codeEditor.focus({ preventScroll: true });
   }
 
   function finishCodeEdit() {

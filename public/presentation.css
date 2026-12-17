@@ -770,3 +770,13 @@ kbd {
   position: relative;
   z-index: 1;
 }
+
+/* Larger embedded application screens */
+.slide:has(.site-frame) {
+  padding-top: clamp(16px, 2.4vh, 28px);
+  padding-bottom: clamp(14px, 2vh, 22px);
+}
+.slide:has(.site-frame) .slide-inner { gap: 10px; }
+.slide:has(.site-frame) h2 { font-size: clamp(30px, 3.7vw, 50px); }
+.slide:has(.site-frame) .slide-kicker { margin-bottom: 0; }
+.slide:has(.site-frame) .site-frame { height: clamp(360px, 60vh, 560px); }
