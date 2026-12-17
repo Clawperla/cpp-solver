@@ -184,9 +184,9 @@
     },
     {
       title: 'Куда уходит задача',
-      text: 'Важно: локальная модель обрабатывает условие на этом компьютере. Если выбран Pollinations или другой облачный API, условие уходит в интернет. Проверка кода идёт в Judge0, если нет локального компилятора. Не вводите пароли и секретные данные.',
-      beginnerText: 'Запомните: локальная модель оставляет задачу на компьютере, а Pollinations и другие онлайн-сервисы получают её по интернету. Не пишите сюда пароли.',
-      powerText: 'Куда уходят данные, зависит от выбора: локальная модель — на этом компьютере, облачный провайдер — на его сервер, Pollinations — в публичный внешний сервис. Judge0 получает код только при внешней проверке. Секреты в условие не вставляйте.',
+      text: 'Если выбран Pollinations или другой облачный API, условие задачи уходит в интернет. Проверка кода идёт в Judge0, если нет локального компилятора. Не вводите пароли и секретные данные.',
+      beginnerText: 'Запомните: Pollinations и другие онлайн-сервисы получают условие по интернету. Не пишите сюда пароли.',
+      powerText: 'Если выбран облачный провайдер, условие уходит на его сервер; Pollinations — публичный внешний сервис. Judge0 получает код только при внешней проверке. Секреты в условие не вставляйте.',
       cloudText: 'В облачной версии условие задачи всегда отправляется в Pollinations, а код при проверке — в Judge0. Это публичные внешние сервисы; не вводите пароли и секретные данные.',
       target: '#privacyBanner',
     },
@@ -372,6 +372,7 @@
       serverStatus: $('#serverStatus'),
       serverStatusText: $('#serverStatusText'),
       privacyText: $('#privacyText'),
+      privacyBanner: $('#privacyBanner'),
       openSettings: $('#openSettings'),
       problem: $('#problem'),
       charCountWrap: $('#charCountWrap'),
@@ -898,28 +899,33 @@
   }
 
   function updatePrivacyNotice() {
-    if (!els.privacyText) return;
+    if (!els.privacyText || !els.privacyBanner) return;
     const provider = getProvider();
     const compile = state.config?.compile;
-    const localModel = provider?.id === 'builtin' && provider.available;
-    let lead;
-    if (CLOUD_STATIC) {
-      lead = 'В облачной версии условие задачи всегда уходит в Pollinations';
-    } else if (localModel) {
-      lead = 'Сейчас выбрана локальная модель: условие остаётся на этом компьютере';
-    } else if (provider?.keyless) {
-      lead = 'Сейчас выбрана Pollinations: условие задачи уходит на внешний сервер';
-    } else if (provider) {
-      lead = `Сейчас выбран внешний API ${provider.short}: условие уходит провайдеру`;
-    } else {
-      lead = 'Условие может уходить внешнему провайдеру';
-    }
-    const compileText = compile?.remote
+    const externalModel = CLOUD_STATIC || Boolean(provider && provider.id !== 'builtin');
+    const externalCompile = compile?.remote === true;
+    const show = externalModel || externalCompile;
+    els.privacyBanner.hidden = !show;
+    if (!show) return;
+
+    const compileText = externalCompile
       ? 'проверка кода идёт во внешнем Judge0'
       : compile?.available
         ? 'проверка кода выполняется локально'
         : 'проверка кода недоступна';
-    els.privacyText.textContent = `${lead}; ${compileText}. Не вводите пароли и секретные данные.`;
+
+    if (CLOUD_STATIC) {
+      els.privacyText.textContent = `В облачной версии условие задачи всегда отправляется в Pollinations; ${compileText}. Не вводите пароли и секретные данные.`;
+      return;
+    }
+    if (externalModel) {
+      const providerText = provider.keyless
+        ? 'Сейчас выбрана Pollinations: условие задачи уходит на внешний сервер'
+        : `Сейчас выбран внешний API ${provider.short}: условие уходит провайдеру`;
+      els.privacyText.textContent = `${providerText}; ${compileText}. Не вводите пароли и секретные данные.`;
+      return;
+    }
+    els.privacyText.textContent = 'Проверка кода идёт во внешнем Judge0. Не запускайте недоверенный код и не вводите секретные данные.';
   }
 
   function getProvider(id = state.settings.provider) {

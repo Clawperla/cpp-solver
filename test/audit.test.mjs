@@ -20,7 +20,7 @@ test('версия синхронизирована в server, HTML, README и p
 });
 
 test('в статическом HTML и README есть явное предупреждение о Pollinations и Judge0', () => {
-  assert.match(html, /id="privacyBanner"/);
+  assert.match(html, /id="privacyBanner"[^>]*hidden/);
   assert.match(html, /id="privacyText"/);
   assert.match(html, /Pollinations/);
   assert.match(html, /Judge0/);
@@ -32,6 +32,7 @@ test('в статическом HTML и README есть явное предуп�
 });
 
 test('в основном клиенте нет старых фраз про обязательный API-ключ', () => {
+  assert.doesNotMatch(html, /presentation\.html/);
   assert.doesNotMatch(html, /Для решения задач нужен API-ключ/);
   assert.doesNotMatch(html, /Данные не отправляются наружу/);
   assert.match(app, /updatePrivacyNotice/);

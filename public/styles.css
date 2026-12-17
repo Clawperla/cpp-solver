@@ -4240,10 +4240,6 @@ html.tour-open {
   }
 }
 
-.presentation-cta {
-  margin: 16px 0 0;
-}
-
 .presentation-cta a {
   display: inline-flex;
   align-items: center;
