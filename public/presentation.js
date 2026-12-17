@@ -72,6 +72,11 @@ int main() {
     judge0: '<strong>Judge0.</strong> При внешней проверке код и тестовый ввод уходят в Judge0. Локальный компилятор на Linux/Windows позволяет этого избежать.',
   };
 
+  const PLATFORM_DETAILS = {
+    linux: '<strong>Linux.</strong> Установка — <code>./install.sh</code>, модель — <code>./setup-model.sh</code>, запуск — <code>./start.sh</code>. Компилятор: <code>g++</code> в <code>bubblewrap</code>. WSL и Docker не нужны; Judge0 используется только как резерв, если локального компилятора нет.',
+    windows: '<strong>Windows.</strong> Установка — <code>powershell -ExecutionPolicy Bypass -File .\\install.ps1</code>, модель — <code>.\\setup-model.ps1</code>, запуск — <code>.\\start.cmd</code>. Node.js, Ollama и <code>w64devkit</code> работают нативно, без WSL2 и Docker. Компилятор — нативный <code>g++</code> без bubblewrap; без него проверка уходит в Judge0.',
+  };
+
   const PROVIDER_DEFAULTS = {
     local: { model: 'qwen2.5-coder:3b', note: 'Локальная модель: условие остаётся на компьютере, ключ не нужен.' },
     pollinations: { model: 'openai', note: 'Бесплатно и без ключа. Условие уходит на внешний сервис Pollinations.' },
@@ -534,6 +539,18 @@ int main() {
     $('#privacyDetail').innerHTML = PRIVACY_DETAILS.local;
   }
 
+  function initPlatform() {
+    const detail = $('#platformDetail');
+    const buttons = $$('[data-platform]');
+    if (!detail || !buttons.length) return;
+    const refresh = (name) => {
+      buttons.forEach((button) => button.classList.toggle('is-active', button.dataset.platform === name));
+      detail.innerHTML = PLATFORM_DETAILS[name] || PLATFORM_DETAILS.linux;
+    };
+    buttons.forEach((button) => button.addEventListener('click', () => refresh(button.dataset.platform)));
+    refresh('linux');
+  }
+
   function initOffline() {
     const status = $('#offlineStatus');
     const refresh = () => {
@@ -739,6 +756,7 @@ int main() {
     initExport();
     initTutorial();
     initPrivacy();
+    initPlatform();
     initOffline();
     initDemo();
     initDb();

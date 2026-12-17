@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="application-version" content="0.13.0">
+  <meta name="application-version" content="0.13.1">
   <meta name="description" content="Интерактивная презентация C++ Solver: все функции сайта, живые фрагменты интерфейса и технические подробности.">
   <title>C++ Solver — интерактивная презентация</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/presentation.css?v=0.13.0">
-  <script src="/vendor/highlight.min.js?v=0.13.0" defer></script>
-  <script src="/presentation.js?v=0.13.0" defer></script>
+  <link rel="stylesheet" href="/presentation.css?v=0.13.1">
+  <script src="/vendor/highlight.min.js?v=0.13.1" defer></script>
+  <script src="/presentation.js?v=0.13.1" defer></script>
 </head>
 <body class="deck">
   <header class="deck-bar">
@@ -17,7 +17,7 @@
       <span class="deck-brand-mark" aria-hidden="true">&lt;/&gt;</span>
       <span><strong>C++ Solver</strong><small>презентация проекта</small></span>
     </a>
-    <div class="deck-meta">Дунай Кирилл · <span class="version-tag">v0.13.0</span></div>
+    <div class="deck-meta">Дунай Кирилл · <span class="version-tag">v0.13.1</span></div>
     <div class="deck-controls">
       <button type="button" class="deck-control" id="notesBtn" aria-controls="notesPanel" aria-expanded="false">Заметки <kbd>N</kbd></button>
       <button type="button" class="deck-control" id="themeBtn" title="Переключить тему">Тема <kbd>T</kbd></button>
@@ -86,7 +86,8 @@ int main() {
           <button type="button" class="feature-tile" data-goto="Экспорт и отчёт"><strong>Экспорт</strong><span>.cpp · PDF · объяснение</span><i>→</i></button>
           <button type="button" class="feature-tile" data-goto="Туториал и уровни ПК"><strong>Туториал</strong><span>6 уровней · 18–21 шаг</span><i>→</i></button>
           <button type="button" class="feature-tile" data-goto="Приватность"><strong>Приватность</strong><span>куда уходят данные</span><i>→</i></button>
-          <button type="button" class="feature-tile" data-goto="Офлайн и Windows"><strong>Офлайн и Windows</strong><span>Ollama + локальный g++</span><i>→</i></button>
+          <button type="button" class="feature-tile" data-goto="Linux и Windows"><strong>Linux и Windows</strong><span>установка · компилятор · модель</span><i>→</i></button>
+          <button type="button" class="feature-tile" data-goto="Офлайн"><strong>Офлайн</strong><span>Ollama + локальный g++</span><i>→</i></button>
           <button type="button" class="feature-tile" data-goto="Демо-режим и лимиты"><strong>Демо и лимиты</strong><span>подготовленные примеры</span><i>→</i></button>
           <button type="button" class="feature-tile" data-goto="База задач"><strong>База задач</strong><span>TF-IDF без нейросети</span><i>→</i></button>
           <button type="button" class="feature-tile" data-goto="Архитектура"><strong>Архитектура</strong><span>браузер → сервер → модель</span><i>→</i></button>
@@ -117,7 +118,7 @@ int main() {
         <p class="slide-kicker">живой фрагмент · запросы не отправляются</p>
         <h2>Форма условия и ответ</h2>
         <div class="site-mock" id="siteMock">
-          <div class="mock-bar"><span class="status-dot"></span><strong>C++</strong><span class="mock-status">интерактивный макет</span><span class="mock-version">v0.13.0</span></div>
+          <div class="mock-bar"><span class="status-dot"></span><strong>C++</strong><span class="mock-status">интерактивный макет</span><span class="mock-version">v0.13.1</span></div>
           <div class="mock-body">
             <div class="mock-composer">
               <label for="mockProblem">Условие задачи</label>
@@ -343,7 +344,25 @@ int main() {
       <div class="slide-notes" hidden>Локальная модель остаётся на компьютере. Pollinations получает условие, Judge0 — код. В облачной сборке условие всегда идёт в Pollinations. Ключей в клиенте нет.</div>
     </section>
 
-    <section class="slide" data-title="Офлайн и Windows" aria-hidden="true">
+    <section class="slide" data-title="Linux и Windows" aria-hidden="true">
+      <div class="slide-inner">
+        <p class="slide-kicker">две платформы · одна версия сайта</p>
+        <h2>Linux и Windows</h2>
+        <div class="platform-toggle" role="group" aria-label="Платформа">
+          <button type="button" class="privacy-option is-active" data-platform="linux">Linux</button>
+          <button type="button" class="privacy-option" data-platform="windows">Windows</button>
+        </div>
+        <div class="platform-detail" id="platformDetail"></div>
+        <div class="platform-grid">
+          <article class="panel-card"><span class="icon">⌂</span><h3>Одинаково</h3><ul><li>тот же браузерный интерфейс;</li><li>локальная Ollama и Pollinations;</li><li>редактор, история, экспорт и туториал;</li><li>C++17 и проверка кода.</li></ul></article>
+          <article class="panel-card"><span class="icon">✓</span><h3>Без WSL и Docker</h3><p>Windows работает нативно: Node.js и Ollama устанавливаются как обычные программы, компилятор — через w64devkit. WSL2 и Docker не требуются.</p></article>
+          <article class="panel-card"><span class="icon">!</span><h3>Разница</h3><p>На Linux локальный запуск изолируется bubblewrap. На Windows компилятор работает без bubblewrap; при его отсутствии проверка уходит в Judge0.</p></article>
+        </div>
+      </div>
+      <div class="slide-notes" hidden>Проект доступен и на Linux, и на Windows. На Linux установка через install.sh, модель через setup-model.sh, запуск через start.sh; компиляция g++ в bubblewrap. На Windows — install.ps1, setup-model.ps1, start.cmd; Node.js, Ollama и w64devkit работают нативно, без WSL2 и Docker, но без bubblewrap-изоляции. Функции сайта одинаковые.</div>
+    </section>
+
+    <section class="slide" data-title="Офлайн" aria-hidden="true">
       <div class="slide-inner">
         <p class="slide-kicker">живой фрагмент · офлайн</p>
         <h2>Что нужно для офлайна</h2>
@@ -357,8 +376,8 @@ int main() {
           <div class="offline-status" id="offlineStatus"></div>
         </div>
         <div class="grid-2">
-          <article class="panel-card"><span class="icon">▣</span><h3>Windows</h3><ul><li>w64devkit ставится в <code>.tools</code>;</li><li>без WSL2 и Docker;</li><li>Judge0 — только резерв.</li></ul></article>
-          <article class="panel-card"><span class="icon">⌂</span><h3>Ограничение</h3><p>Первый запуск требует интернет для загрузки Node.js, модели и компилятора. Windows-компилятор работает без bubblewrap.</p></article>
+          <article class="panel-card"><span class="icon">⌂</span><h3>После установки</h3><p>Ollama с моделью и локальный g++ работают без сети. Условие остаётся на компьютере, проверка кода — локальная.</p></article>
+          <article class="panel-card"><span class="icon">▣</span><h3>Ограничение</h3><p>Первый запуск требует интернет для загрузки Node.js, модели и компилятора. На Windows g++ работает без bubblewrap.</p></article>
         </div>
       </div>
       <div class="slide-notes" hidden>Для полного офлайна нужны Ollama с моделью и локальный g++. Windows поддерживает нативный w64devkit без WSL и Docker, но без bubblewrap-изоляции.</div>
@@ -416,7 +435,7 @@ int main() {
           <a class="ctl" href="https://clawperla.github.io/tasks/" target="_blank" rel="noopener noreferrer">База задач ↗</a>
           <a class="ctl" href="https://github.com/Clawperla/cpp-solver" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         </div>
-        <p class="final-meta">Дунай Кирилл · версия <span class="version-tag">0.13.0</span> · <a href="https://github.com/Clawperla/cpp-solver/tree/task-db" target="_blank" rel="noopener noreferrer">ветка task-db ↗</a></p>
+        <p class="final-meta">Дунай Кирилл · версия <span class="version-tag">0.13.1</span> · <a href="https://github.com/Clawperla/cpp-solver/tree/task-db" target="_blank" rel="noopener noreferrer">ветка task-db ↗</a></p>
       </div>
       <div class="slide-notes" hidden>Спасибо. Готов ответить на вопросы. Ссылки на основную версию, облачную сборку, базу задач и репозиторий — на экране.</div>
     </section>
@@ -425,7 +444,7 @@ int main() {
   <footer class="deck-nav">
     <button type="button" class="deck-arrow" id="prevBtn" aria-label="Предыдущий слайд">←</button>
     <div class="progress-track" aria-hidden="true"><span id="progressFill"></span></div>
-    <span class="slide-counter" id="slideCounter">1 / 18</span>
+    <span class="slide-counter" id="slideCounter">1 / 19</span>
     <button type="button" class="deck-arrow" id="nextBtn" aria-label="Следующий слайд">→</button>
     <span class="deck-hint">← → / Space · F — экран · N — заметки · T — тема</span>
   </footer>
